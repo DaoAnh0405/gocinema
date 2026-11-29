@@ -1,6 +1,8 @@
 /* Quản lý đơn hàng */
 
 .gc-dash--admin .gc-orders__filters { flex-wrap: wrap; }
+.gc-dash--admin .gc-orders .gc-catalog__toolbar { align-items: flex-start; }
+.gc-dash--admin .gc-orders .gc-catalog__toolbar > .btn { align-self: flex-start; }
 .gc-dash--admin .gc-orders__range { display: flex; align-items: center; gap: 6px; }
 .gc-dash--admin .gc-orders__range .form-control { min-width: 140px; }
 .gc-dash--admin .gc-orders__table { min-width: 960px; }
