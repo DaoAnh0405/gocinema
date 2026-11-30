@@ -115,7 +115,11 @@ exports.sepayPage = asyncHandler(async (req, res) => {
     if (!(err instanceof AppError)) throw err;
     req.flash('error', err.message);
     await saveSession(req);
-    return res.redirect('/booking');
+    // đơn hết hạn thanh toán: về trang đơn để xem trạng thái và đặt lại
+    const target = statusOf(err) === 409
+      ? `/booking/orders/${encodeURIComponent(String(req.params.code).toUpperCase())}/confirmation`
+      : '/booking';
+    return res.redirect(target);
   }
 });
 
@@ -129,6 +133,19 @@ exports.sepayReturn = asyncHandler((req, res) => {
 exports.confirmation = asyncHandler(async (req, res) => {
   const data = await orderService.getConfirmation(accountIdOf(req), req.params.code);
   res.render('pages/booking/confirmation', { title: 'Xác nhận đặt vé', ...data });
+});
+
+// khách tự hủy đơn đang chờ thanh toán
+exports.cancelOrder = asyncHandler(async (req, res) => {
+  try {
+    const result = await orderService.cancelMyOrder(accountIdOf(req), req.params.code);
+    req.flash('success', `Đã hủy đơn ${result.orderCode}, ghế đã được nhả.`);
+  } catch (err) {
+    if (!(err instanceof AppError)) throw err;
+    req.flash('error', err.message);
+  }
+  await saveSession(req);
+  res.redirect('/orders');
 });
 
 // gửi lại email vé (cách nhau ít nhất 60 giây cho mỗi đơn)

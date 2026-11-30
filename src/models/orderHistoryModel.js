@@ -12,12 +12,13 @@ async function getSummary(customerId) {
   return rows[0];
 }
 
-async function listRecent(customerId, status) {
-  const params = [customerId];
+async function listRecent(customerId, status, holdMinutes = 0) {
+  const params = [holdMinutes, customerId];
   const statusClause = status ? ' AND o.status = ?' : '';
   if (status) params.push(status);
   const orders = await query(
-    `SELECT o.order_id, o.order_code, o.created_at, o.total_amount, o.status
+    `SELECT o.order_id, o.order_code, o.created_at, o.total_amount, o.status,
+            TIMESTAMPDIFF(SECOND, NOW(), DATE_ADD(o.created_at, INTERVAL ? MINUTE)) AS seconds_left
      FROM orders o WHERE o.customer_id = ?${statusClause}
      ORDER BY o.created_at DESC, o.order_id DESC LIMIT 10`,
     params,
