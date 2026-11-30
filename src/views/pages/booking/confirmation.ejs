@@ -62,15 +62,52 @@
     </div>
 
   <% } else if (order.status === 'PENDING') { %>
-    <div class="alert alert-warning">Đơn <strong><%= order.order_code %></strong> đang chờ thanh toán. Vui lòng hoàn tất trước khi hết hạn giữ ghế.</div>
-    <a class="btn btn-outline-secondary" href="/booking">Về trang mua vé</a>
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <div class="alert alert-warning" role="status">
+          Đơn <strong><%= order.order_code %></strong> đang chờ thanh toán.
+          Còn <strong data-pay-countdown data-seconds-left="<%= secondsLeft %>">--:--</strong> để hoàn tất, sau đó ghế sẽ được nhả và đơn tự hủy.
+        </div>
+        <% tickets.forEach((t) => { %>
+          <div class="gc-ticket mb-3">
+            <div>
+              <h2 class="h6 fw-bold mb-1"><%= t.title %></h2>
+              <div class="small text-muted"><%= t.cinema_name %> · <%= t.room_name %></div>
+              <div class="small"><%= fmt.dateTime(t.start_time) %> · <%= t.screen_format %> · <%= t.language %></div>
+              <div class="mt-2">Ghế <strong class="fs-5"><%= t.seat_row %><%= t.seat_number %></strong>
+                <span class="text-muted small">(<%= t.seat_type_name %>)</span></div>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+      <div class="col-lg-4">
+        <div class="card"><div class="card-body">
+          <h2 class="h6 mb-3">Chi tiết đơn</h2>
+          <% foods.forEach((f) => { %>
+            <div class="d-flex justify-content-between small"><span><%= f.food_name %> × <%= f.quantity %></span><span><%= fmt.money(f.unit_price * f.quantity) %></span></div>
+          <% }) %>
+          <% if (order.discount_amount > 0) { %>
+            <div class="d-flex justify-content-between small text-success"><span>Giảm giá <%= order.promo_code ? '(' + order.promo_code + ')' : '' %></span><span>−<%= fmt.money(order.discount_amount) %></span></div>
+          <% } %>
+          <div class="d-flex justify-content-between fw-bold mt-2"><span>Tổng cộng</span><span class="text-danger"><%= fmt.money(order.total_amount) %></span></div>
+        </div></div>
+        <% if (canRepay) { %>
+          <a class="btn btn-danger w-100 mt-3" href="/booking/orders/<%= order.order_code %>/sepay">Thanh toán ngay</a>
+        <% } %>
+        <form method="post" action="/booking/orders/<%= order.order_code %>/cancel" data-confirm="Bạn có chắc muốn hủy đơn <%= order.order_code %>? Ghế sẽ được nhả.">
+          <button class="btn btn-outline-secondary w-100 mt-2" type="submit">Hủy đơn</button>
+        </form>
+      </div>
+    </div>
   <% } else { %>
     <div class="alert alert-secondary">
       Đơn <strong><%= order.order_code %></strong> đã <%= order.status === 'EXPIRED' ? 'hết hạn thanh toán' : 'bị hủy' %>.
       <%= order.cancel_reason ? '(' + order.cancel_reason + ')' : '' %>
     </div>
-    <a class="btn btn-danger" href="/booking">Đặt vé lại</a>
+    <a class="btn btn-danger" href="<%= info ? '/booking/showtimes/' + info.showtime_id + '/seats' : '/booking' %>">Đặt vé lại</a>
+    <a class="btn btn-outline-secondary" href="/orders">Lịch sử giao dịch</a>
   <% } %>
 </div>
 
 <script src="/js/holdCountdown.js"></script>
+<script src="/js/pendingCountdown.js"></script>

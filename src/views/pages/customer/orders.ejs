@@ -38,6 +38,17 @@
             <% if (order.foods.length) { %>
               <p class="customer-order__food">Đồ ăn <%= order.foods.map(function (food) { return food.quantity + ' × ' + food.food_name; }).join(', ') %></p>
             <% } %>
+            <% if (order.status === 'PENDING' && order.seconds_left > 0) { %>
+              <div class="customer-order__pay" role="status">
+                <p>Còn <strong data-pay-countdown data-seconds-left="<%= order.seconds_left %>">--:--</strong> để thanh toán, sau đó ghế sẽ được nhả và đơn tự hủy.</p>
+                <div class="customer-order__pay-actions">
+                  <% if (canRepay) { %><a class="customer-order__btn customer-order__btn--primary" href="/booking/orders/<%= order.order_code %>/sepay">Thanh toán ngay</a><% } %>
+                  <form method="post" action="/booking/orders/<%= order.order_code %>/cancel" data-confirm="Bạn có chắc muốn hủy đơn <%= order.order_code %>? Ghế sẽ được nhả.">
+                    <button class="customer-order__btn" type="submit">Hủy đơn</button>
+                  </form>
+                </div>
+              </div>
+            <% } %>
             <footer class="customer-order__total">
               <span>Tổng thanh toán</span>
               <strong><%= fmt.money(order.total_amount) %></strong>
@@ -49,3 +60,4 @@
     <% } %>
   </section>
 </div>
+<script src="/js/pendingCountdown.js"></script>

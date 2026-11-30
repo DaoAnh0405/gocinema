@@ -139,6 +139,18 @@
 .customer-order__food { font-size: 11px; line-height: 1.6; margin: 0 0 10px; }
 .customer-order__total { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid #e1e1e1; font-size: 13px; }
 .customer-order__total strong { color: var(--gc-red); }
+
+.customer-order__pay { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 14px; margin: 4px 0 10px; padding: 10px 12px; background: #fff8e6; border: 1px solid #f3dca0; border-radius: 8px; }
+.customer-order__pay p { margin: 0; font-size: 12px; color: #6b4d00; }
+.customer-order__pay strong { font-variant-numeric: tabular-nums; }
+.customer-order__pay-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.customer-order__pay-actions form { margin: 0; }
+.customer-order__btn { display: inline-block; padding: 6px 14px; font-size: 12px; font-weight: 600; line-height: 1.4; color: #3a3f4a; text-decoration: none; background: #fff; border: 1px solid #cfd3da; border-radius: 6px; cursor: pointer; }
+.customer-order__btn:hover { background: #f3f4f6; }
+.customer-order__btn:disabled { opacity: 0.6; cursor: default; }
+.customer-order__btn--primary { color: #fff; background: var(--gc-red); border-color: var(--gc-red); }
+.customer-order__btn--primary:hover { color: #fff; background: var(--gc-red); filter: brightness(0.92); }
+
 .customer-empty { text-align: center; padding: 20px 6px; }
 .customer-empty p { font-size: 15px; margin: 0 0 8px; }
 .customer-empty small,

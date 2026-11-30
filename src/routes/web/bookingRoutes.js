@@ -29,6 +29,7 @@ router.get('/booking/showtimes/:id/payment', ...customerOnly, checkoutController
 router.post('/booking/showtimes/:id/promo', ...customerOnly, checkoutController.applyPromo);
 router.post('/booking/showtimes/:id/payment', ...customerOnly, checkoutController.pay);
 router.get('/booking/orders/:code/confirmation', ...customerOnly, checkoutController.confirmation);
+router.post('/booking/orders/:code/cancel', ...customerOnly, checkoutController.cancelOrder);
 router.post('/booking/orders/:code/email', ...customerOnly, checkoutController.resendTicketMail);
 
 module.exports = router;

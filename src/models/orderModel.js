@@ -55,6 +55,17 @@ async function lockExpiredPending(conn, holdMinutes) {
   return rows;
 }
 
+// đơn chờ thanh toán đã quá hạn của một khách (dùng khi khách mở trang đơn hàng, không phải đợi job)
+async function lockExpiredPendingForCustomer(conn, customerId, holdMinutes) {
+  const [rows] = await conn.query(
+    `SELECT order_id, promotion_id FROM orders
+      WHERE customer_id = ? AND status = 'PENDING' AND created_at < DATE_SUB(NOW(), INTERVAL ? MINUTE)
+      ORDER BY order_id FOR UPDATE`,
+    [customerId, holdMinutes],
+  );
+  return rows;
+}
+
 async function insertPayment(conn, { orderId, method, amount, transactionRef }) {
   await conn.query(
     `INSERT INTO payments (order_id, payment_method, amount, transaction_ref, status)
@@ -75,13 +86,14 @@ const setCancelled = (conn, orderId, status, reason) =>
 const cancelTickets = (conn, orderId) =>
   conn.query(`UPDATE tickets SET status = -1 WHERE order_id = ?`, [orderId]);
 
-async function findByCode(orderCode, customerId) {
+async function findByCode(orderCode, customerId, holdMinutes = 0) {
   const rows = await query(
     `SELECT o.order_id, o.order_code, o.status, o.subtotal, o.discount_amount, o.total_amount,
-            o.created_at, o.cancel_reason, p.promo_code
+            o.created_at, o.cancel_reason, p.promo_code,
+            TIMESTAMPDIFF(SECOND, NOW(), DATE_ADD(o.created_at, INTERVAL ? MINUTE)) AS seconds_left
        FROM orders o LEFT JOIN promotions p ON p.promotion_id = o.promotion_id
       WHERE o.order_code = ? AND o.customer_id = ?`,
-    [orderCode, customerId],
+    [holdMinutes, orderCode, customerId],
   );
   return rows[0] || null;
 }
@@ -90,7 +102,7 @@ async function listTickets(orderId) {
   return query(
     `SELECT t.ticket_id, t.qr_code, t.ticket_price, t.status,
             se.seat_row, se.seat_number, st.seat_type_name,
-            s.start_time, s.screen_format, s.language,
+            s.showtime_id, s.start_time, s.screen_format, s.language,
             m.title, m.age_rating, r.room_name, c.cinema_name, c.address
        FROM tickets t
        JOIN seats se      ON se.seat_id = t.seat_id
@@ -135,5 +147,5 @@ async function findByCodeAny(orderCode) {
 module.exports = {
   createPending, lockPendingForCustomer, lockExpiredPending, insertPayment,
   setPaid, setCancelled, cancelTickets,
-  findByCode, listTickets, listFoods, findPayment, findByCodeAny,
+  findByCode, listTickets, listFoods, findPayment, findByCodeAny, lockExpiredPendingForCustomer,
 };

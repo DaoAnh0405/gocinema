@@ -122,18 +122,33 @@ async function markSeatsSoldByOrder(conn, orderId) {
 }
 
 // đơn bị hủy hoặc hết hạn trả ghế về trống
+// chỉ nhả ghế còn do chính chủ đơn giữ ghế hết hạn giữ có thể đã được người khác giữ lại, không được nhả của họ
 async function releaseSeatsByOrder(conn, orderId) {
   await conn.query(
     `UPDATE showtime_seats ss
        JOIN tickets t ON t.showtime_id = ss.showtime_id AND t.seat_id = ss.seat_id
+       JOIN orders o ON o.order_id = t.order_id
         SET ss.status = 1, ss.held_until = NULL, ss.held_by = NULL
-      WHERE t.order_id = ? AND ss.status = 0`,
+      WHERE t.order_id = ? AND ss.status = 0 AND (ss.held_by IS NULL OR ss.held_by = o.customer_id)`,
     [orderId],
   );
+}
+
+// khóa các ghế của đơn để kiểm tra trước khi ghi nhận thanh toán
+async function lockSeatsOfOrder(conn, orderId) {
+  const [rows] = await conn.query(
+    `SELECT ss.seat_id, ss.status, ss.held_by
+       FROM showtime_seats ss
+       JOIN tickets t ON t.showtime_id = ss.showtime_id AND t.seat_id = ss.seat_id
+      WHERE t.order_id = ?
+      ORDER BY ss.showtime_id, ss.seat_id FOR UPDATE`,
+    [orderId],
+  );
+  return rows;
 }
 
 module.exports = {
   getSeatRows, getMyHeldSeats, releaseExpired,
   findLivePendingOrder, lockSeats, getSeatLabels, releaseHolds, markHeld,
-  extendHold, markSeatsSoldByOrder, releaseSeatsByOrder,
+  extendHold, markSeatsSoldByOrder, releaseSeatsByOrder, lockSeatsOfOrder,
 };
