@@ -11,6 +11,7 @@
         timerId: 'holdCountdown', secondsLeft: quote.secondsLeft }) %>
 
   <form id="foodForm" method="post" action="/booking/showtimes/<%= id %>/food" data-once>
+    <%- include('../../partials/csrfField') %>
     <section class="card mt-3"><div class="card-body">
       <h2 class="h6 mb-3">Chọn Combo/ Sản phẩm</h2>
 
