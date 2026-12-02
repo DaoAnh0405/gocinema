@@ -11,6 +11,7 @@
       <div class="small text-muted">
         Thông tin vé đã được gửi tới <strong><%= locals.maskedEmail || 'email của bạn' %></strong>.
         <form class="d-inline" method="post" action="/booking/orders/<%= order.order_code %>/email" data-once id="resendForm">
+          <%- include('../../partials/csrfField') %>
           <button class="btn btn-link btn-sm p-0 align-baseline" type="submit">Chưa nhận được? Gửi lại email</button>
         </form>
       </div>
@@ -95,6 +96,7 @@
           <a class="btn btn-danger w-100 mt-3" href="/booking/orders/<%= order.order_code %>/sepay">Thanh toán ngay</a>
         <% } %>
         <form method="post" action="/booking/orders/<%= order.order_code %>/cancel" data-confirm="Bạn có chắc muốn hủy đơn <%= order.order_code %>? Ghế sẽ được nhả.">
+          <%- include('../../partials/csrfField') %>
           <button class="btn btn-outline-secondary w-100 mt-2" type="submit">Hủy đơn</button>
         </form>
       </div>

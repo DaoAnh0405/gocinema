@@ -4,6 +4,7 @@ const helmet = require('helmet');
 const morgan = require('morgan');
 const methodOverride = require('method-override');
 const expressLayouts = require('express-ejs-layouts');
+const { csrfToken } = require('./middlewares/csrf');
 
 // config
 const env = require('./config/env');
@@ -67,6 +68,7 @@ app.use(express.static(path.join(__dirname, '../public')));
 // session và view locals
 app.use(sessionMiddleware);
 app.use(refreshSession);
+app.use(csrfToken);
 app.use(viewLocals);
 
 // routes

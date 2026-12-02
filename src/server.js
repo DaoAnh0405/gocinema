@@ -1,6 +1,7 @@
 const env = require('./config/env');
 const app = require('./app');
 const { pool } = require('./config/db');
+const { startJobs } = require('./jobs');
 
 async function start() {
   try {
@@ -14,6 +15,9 @@ async function start() {
   const server = app.listen(env.port, () => {
     console.log(`GoCinema chạy tại http://localhost:${env.port} (${env.nodeEnv})`);
   });
+
+  // job nền: hủy đơn quá hạn thanh toán, nhả ghế hết hạn giữ (mỗi phút)
+  if (env.nodeEnv !== 'test') startJobs();
 
   const shutdown = () => {
     server.close(async () => {

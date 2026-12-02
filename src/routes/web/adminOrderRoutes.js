@@ -1,7 +1,7 @@
 const router = require('express').Router();
 const controller = require('../../controllers/adminOrderController');
 const { requirePermission } = require('../../middlewares/permission');
-const { catalogCsrfToken, verifyCatalogCsrf } = require('../../middlewares/catalogCsrf');
+const { catalogCsrfToken, verifyCatalogCsrf } = require('../../middlewares/csrf');
 const { PERMISSION } = require('../../constants');
 
 // xem VIEW_ORDERS, hủy đơn thêm MANAGE_ORDERS

@@ -23,12 +23,14 @@
           <div class="alert alert-success d-flex justify-content-between align-items-center py-2 mb-0">
             <span><strong><%= quote.promo.code %></strong> · <%= quote.promo.name %> (−<%= fmt.money(quote.promo.discount) %>)</span>
             <form method="post" action="/booking/showtimes/<%= id %>/promo">
+              <%- include('../../partials/csrfField') %>
               <input type="hidden" name="remove" value="1">
               <button class="btn btn-sm btn-link text-danger" type="submit">Bỏ mã</button>
             </form>
           </div>
         <% } else { %>
           <form class="input-group" method="post" action="/booking/showtimes/<%= id %>/promo">
+            <%- include('../../partials/csrfField') %>
             <input class="form-control" name="code" maxlength="30" placeholder="Nhập mã khuyến mãi" aria-label="Mã khuyến mãi">
             <button class="btn btn-danger" type="submit">Áp dụng</button>
           </form>
@@ -37,6 +39,7 @@
       </div></div>
 
       <form id="payForm" method="post" action="/booking/showtimes/<%= id %>/payment" data-once>
+        <%- include('../../partials/csrfField') %>
         <div class="card"><div class="card-body">
           <h2 class="h6 mb-3">Phương thức thanh toán</h2>
           <% methods.forEach((m) => { %>
