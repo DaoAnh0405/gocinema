@@ -1,7 +1,7 @@
 const router = require('express').Router();
 const controller = require('../../controllers/adminFoodController');
 const { requirePermission } = require('../../middlewares/permission');
-const { catalogCsrfToken, verifyCatalogCsrf } = require('../../middlewares/catalogCsrf');
+const { catalogCsrfToken, verifyCatalogCsrf } = require('../../middlewares/csrf');
 const { uploadFoodImage } = require('../../middlewares/foodUpload');
 const { PERMISSION } = require('../../constants');
 
