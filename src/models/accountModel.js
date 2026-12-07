@@ -106,6 +106,16 @@ async function updatePassword(accountId, passwordHash) {
   await query('UPDATE accounts SET password = ? WHERE account_id = ?', [passwordHash, accountId]);
 }
 
+// hủy mọi phiên đăng nhập khác của tài khoản (bảng `sessions` do express-mysql-session tạo)
+async function destroyOtherSessions(accountId, keepSessionId = '') {
+  await query(
+    `DELETE FROM sessions
+      WHERE session_id <> ?
+        AND JSON_UNQUOTE(JSON_EXTRACT(data, '$.user.id')) = ?`,
+    [keepSessionId, String(accountId)],
+  );
+}
+
 module.exports = {
   findByEmail,
   findByPhone,
@@ -116,4 +126,5 @@ module.exports = {
   getCustomerProfile,
   updateCustomerProfile,
   updatePassword,
+  destroyOtherSessions,
 };
