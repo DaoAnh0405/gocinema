@@ -6,7 +6,7 @@ const mailService = require('./mailService');
 const qrcodeService = require('./qrcodeService');
 const { money, showLabel } = require('../utils/format');
 
-const METHOD_LABEL = { E_WALLET: 'VNPAY', CARD: 'Thẻ', BANK_TRANSFER: 'Chuyển khoản', CASH: 'Tiền mặt' };
+const METHOD_LABEL = { E_WALLET: 'Ví điện tử', CARD: 'Thẻ', BANK_TRANSFER: 'Chuyển khoản', CASH: 'Tiền mặt' };
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 function buildHtml({ name, order, tickets, foods, payment }) {
