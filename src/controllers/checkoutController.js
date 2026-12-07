@@ -95,7 +95,7 @@ exports.pay = guard((req) => `${base(req)}/payment`, async (req, res) => {
 async function finishReturn(req, res, query) {
   let result;
   try {
-    result = await orderService.handlePaymentReturn(query);
+    result = await orderService.handlePaymentReturn(query, accountIdOf(req));
   } catch (err) {
     if (!(err instanceof AppError)) throw err;
     result = { redirectTo: '/booking', flash: { type: 'error', message: err.message } };
