@@ -1,4 +1,3 @@
-const crypto = require('crypto');
 const { validationResult } = require('express-validator');
 const prices = require('../models/ticketPriceModel');
 const { formats, dayLabels } = require('../validators/ticketPriceValidator');
@@ -29,15 +28,6 @@ function queryString(page, filters) {
 
 function listUrl(page, filters) {
   return '/admin/prices' + queryString(page, filters);
-}
-
-function csrf(req, res, next) {
-  if (!req.session.priceCsrf) req.session.priceCsrf = crypto.randomBytes(32).toString('hex');
-  res.locals.priceCsrf = req.session.priceCsrf;
-  if (req.method === 'POST' && req.body._csrf !== req.session.priceCsrf) {
-    return next(new AppError('Phiên biểu mẫu đã hết hạn. Vui lòng tải lại trang.', 403));
-  }
-  next();
 }
 
 async function render(req, res, { status = 200, errors = [], values = {}, dialog = null, editingId = null } = {}) {
@@ -117,4 +107,4 @@ const remove = asyncHandler(async (req, res) => {
   return res.redirect(listUrl(req.query.page, readFilters(req.query)));
 });
 
-module.exports = { csrf, index, create, edit: showRecord('form'), confirmDelete: showRecord('delete'), save, remove };
+module.exports = { index, create, edit: showRecord('form'), confirmDelete: showRecord('delete'), save, remove };

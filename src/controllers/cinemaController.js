@@ -1,4 +1,3 @@
-const crypto = require('crypto');
 const { validationResult } = require('express-validator');
 const model = require('../models/cinemaModel');
 const { formats } = require('../validators/cinemaValidator');
@@ -7,15 +6,6 @@ const asyncHandler = require('../utils/asyncHandler');
 const AppError = require('../utils/AppError');
 const saveSession = require('../utils/saveSession');
 const getPriceAssets = require('../config/priceAssets');
-
-function csrf(req, res, next) {
-  if (!req.session.cinemaCsrf) req.session.cinemaCsrf = crypto.randomBytes(32).toString('hex');
-  res.locals.cinemaCsrf = req.session.cinemaCsrf;
-  if (req.method === 'POST' && req.body._csrf !== req.session.cinemaCsrf) {
-    return next(new AppError('Phiên biểu mẫu đã hết hạn. Vui lòng tải lại trang.', 403));
-  }
-  next();
-}
 
 function filtersFor(query, rooms) {
   const filters = {
@@ -221,5 +211,5 @@ const saveSeats = asyncHandler(async (req, res) => {
   }
 });
 
-module.exports = { csrf, index, roomIndex, create, createRoom, edit, editRoom, save, saveRoom, seats, saveSeats,
+module.exports = { index, roomIndex, create, createRoom, edit, editRoom, save, saveRoom, seats, saveSeats,
   changeStatus: changeStatus(false), changeRoomStatus: changeStatus(true) };

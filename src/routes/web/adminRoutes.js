@@ -27,7 +27,7 @@ router.use(require('./adminAccountRoutes'));
 //orders
 router.use(require('./adminOrderRoutes'));
 //cinemas
-router.use('/cinemas', requirePermission(PERMISSION.MANAGE_CINEMAS), cinemas.csrf);
+router.use('/cinemas', requirePermission(PERMISSION.MANAGE_CINEMAS));
 router.get('/cinemas', cinemas.index);
 router.get('/cinemas/new', cinemas.create);
 router.post('/cinemas', cinemaRules.cinemaRules, cinemas.save);
@@ -44,7 +44,7 @@ router.post('/cinemas/:cinemaId/rooms/:roomId', cinemaRules.cinemaIdRule, cinema
 router.post('/cinemas/:cinemaId/rooms/:roomId/status', cinemaRules.cinemaIdRule, cinemaRules.roomIdRule, cinemaRules.statusRule, cinemas.changeRoomStatus);
 
 // prices
-router.use('/prices', requirePermission(PERMISSION.MANAGE_PRICES), prices.csrf);
+router.use('/prices', requirePermission(PERMISSION.MANAGE_PRICES));
 router.get('/prices', prices.index);
 router.get('/prices/new', prices.create);
 router.post('/prices', priceRules, prices.save);
