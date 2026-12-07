@@ -77,7 +77,7 @@ async function buildQuote(accountId, rawShowtimeId, state = {}) {
   let promoError = null;
   if (state.promoCode) {
     try {
-      promo = await promotionService.validate(state.promoCode, subtotal);
+      promo = await promotionService.validate(state.promoCode, subtotal, accountId);
     } catch (err) {
       if (!(err instanceof AppError)) throw err;
       promoError = err.message;        // mã không còn hợp lệ (vd đổi ghế làm đơn thấp hơn mức tối thiểu)
@@ -95,7 +95,7 @@ async function buildQuote(accountId, rawShowtimeId, state = {}) {
 // kiểm tra mã khuyến mãi trên giá trị đơn hiện tại trả về mã đã chuẩn hóa
 async function checkPromo(accountId, rawShowtimeId, state, rawCode) {
   const quote = await buildQuote(accountId, rawShowtimeId, { ...state, promoCode: null });
-  const promo = await promotionService.validate(rawCode, quote.subtotal);
+  const promo = await promotionService.validate(rawCode, quote.subtotal, accountId);
   return promo.code;
 }
 
@@ -212,12 +212,14 @@ async function checkout(accountId, rawShowtimeId, state, method) {
 }
 
 // trả về { redirectTo, flash? } chữ ký sai ném lỗi, các trường hợp còn lại đều chuyển trang
-async function handlePaymentReturn(query) {
+async function handlePaymentReturn(query, accountId) {
+  const code = String((query && query.order) || '').toUpperCase();
+  const order = /^GC\d+$/.test(code) ? await orderModel.findByCodeAny(code) : null;
+  if (!order || order.customer_id !== accountId) throw new AppError('Không tìm thấy đơn hàng.', 404);
+
   const r = await paymentService.verifyReturn(query);
   if (!r.valid) throw new AppError('Dữ liệu trả về từ cổng thanh toán không hợp lệ.', 400);
 
-  const order = await orderModel.findByCodeAny(r.orderCode);
-  if (!order) throw new AppError('Không tìm thấy đơn hàng.', 404);
   const confirm = `/booking/orders/${order.order_code}/confirmation`;
 
   if (order.status === 'PAID') return { redirectTo: confirm };          // tải lại trang hoặc IPN gọi lặp
