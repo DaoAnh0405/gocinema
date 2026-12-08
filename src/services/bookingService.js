@@ -5,6 +5,7 @@ const { SEAT_STATUS, BOOKING } = require('../constants');
 const bookingModel = require('../models/bookingModel');
 const showtimeModel = require('../models/showtimeModel');
 const pricingService = require('./pricingService');
+const { orderCode: showCode } = require('../utils/format');
 
 const holdMinutes = () => env.booking.holdMinutes;
 
@@ -31,7 +32,7 @@ async function assertNoPendingOrder(conn, accountId) {
   const pending = await bookingModel.findLivePendingOrder(conn, accountId, holdMinutes());
   if (pending) {
     throw new AppError(
-      `Bạn đang có đơn ${pending.order_code} chờ thanh toán. Hãy thanh toán hoặc hủy đơn trước khi chọn ghế khác.`,
+      `Bạn đang có đơn ${showCode(pending.order_code)} chờ thanh toán. Hãy thanh toán hoặc hủy đơn trước khi chọn ghế khác.`,
       409,
     );
   }

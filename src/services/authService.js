@@ -37,13 +37,12 @@ async function register(input) {
   }
 }
 
+const DUMMY_HASH = bcrypt.hashSync('dummy-password-for-timing', SALT_ROUNDS);
 // trả về object sẽ lưu vào session (không chứa mật khẩu)
 async function login(emailInput, password) {
   const account = await accountModel.findByEmail(String(emailInput).trim().toLowerCase());
-  const ok = account && (await bcrypt.compare(password, account.password));
-
-  // một thông báo chung cho cả "sai email" và "sai mật khẩu" để không lộ email nào đã tồn tại
-  if (!ok) throw new AppError('Email hoặc mật khẩu không đúng', 401);
+  const match = await bcrypt.compare(password, account ? account.password : DUMMY_HASH);
+  if (!account || !match) throw new AppError('Email hoặc mật khẩu không đúng', 401);
 
   // kiểm tra khóa sau khi đã đúng mật khẩu, cũng để không lộ thông tin tài khoản
   if (account.status !== ACCOUNT_STATUS.ACTIVE) {

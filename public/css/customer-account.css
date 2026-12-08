@@ -139,6 +139,18 @@
 .customer-order__food { font-size: 11px; line-height: 1.6; margin: 0 0 10px; }
 .customer-order__total { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid #e1e1e1; font-size: 13px; }
 .customer-order__total strong { color: var(--gc-red); }
+
+.customer-order__pay { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 14px; margin: 4px 0 10px; padding: 10px 12px; background: #fff8e6; border: 1px solid #f3dca0; border-radius: 8px; }
+.customer-order__pay p { margin: 0; font-size: 12px; color: #6b4d00; }
+.customer-order__pay strong { font-variant-numeric: tabular-nums; }
+.customer-order__pay-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.customer-order__pay-actions form { margin: 0; }
+.customer-order__btn { display: inline-block; padding: 6px 14px; font-size: 12px; font-weight: 600; line-height: 1.4; color: #3a3f4a; text-decoration: none; background: #fff; border: 1px solid #cfd3da; border-radius: 6px; cursor: pointer; }
+.customer-order__btn:hover { background: #f3f4f6; }
+.customer-order__btn:disabled { opacity: 0.6; cursor: default; }
+.customer-order__btn--primary { color: #fff; background: var(--gc-red); border-color: var(--gc-red); }
+.customer-order__btn--primary:hover { color: #fff; background: var(--gc-red); filter: brightness(0.92); }
+
 .customer-empty { text-align: center; padding: 20px 6px; }
 .customer-empty p { font-size: 15px; margin: 0 0 8px; }
 .customer-empty small,
@@ -168,4 +180,84 @@
   .customer-tabs { gap: 14px; }
   .customer-tabs__link { font-size: 13px; }
   .customer-order { padding-left: 12px; padding-right: 12px; }
+}
+
+
+/* modal xác nhận hủy đơn hàng */
+.customer-cancel-dialog {
+  width: min(440px, calc(100% - 32px));
+  max-width: none;
+  padding: 28px;
+  margin: auto;
+  color: var(--gc-ink);
+  background: #fff;
+  border: none;
+  border-radius: 16px;
+  box-shadow: 0 18px 60px rgb(0 0 0 / 24%);
+}
+
+.customer-cancel-dialog::backdrop {
+  background: rgb(15 23 42 / 58%);
+  backdrop-filter: blur(2px);
+}
+
+.customer-cancel-dialog h2 {
+  margin: 0 0 10px;
+
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.customer-cancel-dialog p {
+  margin: 0;
+
+  color: #626773;
+
+  font-size: 14px;
+  line-height: 1.65;
+
+  overflow-wrap: anywhere;
+}
+
+.customer-cancel-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.customer-cancel-dialog__actions button {
+  min-height: 38px;
+  padding: 8px 14px;
+}
+
+.customer-order__btn--danger {
+  color: #fff;
+  background: #b91c1c;
+  border-color: #b91c1c;
+}
+
+.customer-order__btn--danger:hover {
+  color: #fff;
+  background: #991b1b;
+  border-color: #991b1b;
+}
+
+.customer-order__btn--danger:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+@media (max-width: 480px) {
+  .customer-cancel-dialog {
+    padding: 22px;
+  }
+  .customer-cancel-dialog__actions {
+    flex-direction: column-reverse;
+  }
+  .customer-cancel-dialog__actions button {
+    width: 100%;
+  }
 }

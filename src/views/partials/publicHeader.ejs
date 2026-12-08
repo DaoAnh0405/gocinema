@@ -103,6 +103,7 @@
             <li><hr class="dropdown-divider"></li>
             <li>
               <form action="/logout" method="post" class="px-3">
+                <%- include('csrfField') %>
                 <button class="btn btn-link text-danger p-0" type="submit">
                   Đăng xuất
                 </button>

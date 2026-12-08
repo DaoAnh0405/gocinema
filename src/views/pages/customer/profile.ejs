@@ -9,6 +9,7 @@
       </div>
     <% } %>
     <form method="post" action="/profile" class="customer-profile" novalidate>
+      <%- include('../../partials/csrfField') %>
       <div class="customer-profile__fields">
         <div>
           <label for="full_name">Họ và tên</label>

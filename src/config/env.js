@@ -35,7 +35,7 @@ module.exports = Object.freeze({
     secret: get('SESSION_SECRET', 'test-secret'),
     maxAgeMs: 24 * 60 * 60 * 1000,
   },
-  booking: { holdMinutes: Number(get('SEAT_HOLD_MINUTES', 10)) },
+  booking: { holdMinutes: Number(get('SEAT_HOLD_MINUTES', 8)) },
   payment: { 
     provider: get('PAYMENT_PROVIDER', 'mock'),
     sepay: {

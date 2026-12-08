@@ -14,6 +14,7 @@ const qrcodeService = require('./qrcodeService');
 const accountModel = require('../models/accountModel');
 const maskEmail = require('../utils/maskEmail');
 const ticketMailService = require('./ticketMailService');
+const { orderCode: showCode } = require('../utils/format');
 
 const MAX_FOOD_PER_ITEM = 10;
 const GATEWAY_OPTIONS = {
@@ -25,6 +26,8 @@ const PAYMENT_OPTIONS = GATEWAY_OPTIONS[env.payment.provider] || [
   { value: 'BANK_TRANSFER', label: 'Chuyển khoản ngân hàng' },
 ];
 const holdMinutes = () => env.booking.holdMinutes;
+// chỉ cổng dùng form (SePay) mới có thể thanh toán lại một đơn đang chờ cổng mock thanh toán ngay khi bấm
+const canRepay = () => env.payment.provider === 'sepay';
 const sum = (list, pick) => list.reduce((total, item) => total + pick(item), 0);
 
 // đọc đồ ăn từ form (các trường food_<id>=<số lượng>); số lượng 0 thì bỏ qua
@@ -75,7 +78,7 @@ async function buildQuote(accountId, rawShowtimeId, state = {}) {
   let promoError = null;
   if (state.promoCode) {
     try {
-      promo = await promotionService.validate(state.promoCode, subtotal);
+      promo = await promotionService.validate(state.promoCode, subtotal, accountId);
     } catch (err) {
       if (!(err instanceof AppError)) throw err;
       promoError = err.message;        // mã không còn hợp lệ (vd đổi ghế làm đơn thấp hơn mức tối thiểu)
@@ -93,7 +96,7 @@ async function buildQuote(accountId, rawShowtimeId, state = {}) {
 // kiểm tra mã khuyến mãi trên giá trị đơn hiện tại trả về mã đã chuẩn hóa
 async function checkPromo(accountId, rawShowtimeId, state, rawCode) {
   const quote = await buildQuote(accountId, rawShowtimeId, { ...state, promoCode: null });
-  const promo = await promotionService.validate(rawCode, quote.subtotal);
+  const promo = await promotionService.validate(rawCode, quote.subtotal, accountId);
   return promo.code;
 }
 
@@ -133,6 +136,11 @@ async function markPaid(orderId, accountId, method, transactionRef) {
   await withTransaction(async (conn) => {
     const order = await orderModel.lockPendingForCustomer(conn, orderId, accountId);
     if (!order) throw new AppError('Đơn hàng đã hết hạn hoặc không còn chờ thanh toán.', 409);
+    // ghế phải còn do chính khách giữ nếu đã hết hạn và bị người khác giữ hoặc mua thì không được bán trùng
+    const seats = await bookingModel.lockSeatsOfOrder(conn, orderId);
+    const stillMine = seats.length > 0
+      && seats.every((s) => s.status === SEAT_STATUS.HELD && s.held_by === accountId);
+    if (!stillMine) throw new AppError('Ghế của đơn hàng không còn được giữ cho bạn.', 409);
     await orderModel.insertPayment(conn, { orderId, method, amount: order.total_amount, transactionRef });
     await orderModel.setPaid(conn, orderId);
     await bookingModel.markSeatsSoldByOrder(conn, orderId);
@@ -143,6 +151,27 @@ async function cancelOrder(orderId, accountId, reason) {
   await withTransaction(async (conn) => {
     const order = await orderModel.lockPendingForCustomer(conn, orderId, accountId);
     if (order) await releasePendingOrder(conn, order, 'CANCELLED', reason);
+  });
+}
+
+// khách tự hủy đơn đang chờ thanh toán của mình
+async function cancelMyOrder(accountId, rawCode) {
+  const code = String(rawCode || '').toUpperCase();
+  const order = /^[A-Z0-9]{4,20}$/.test(code) ? await orderModel.findByCode(code, accountId) : null;
+  if (!order) throw new AppError('Không tìm thấy đơn hàng.', 404);
+  if (order.status !== 'PENDING') throw new AppError('Đơn hàng không còn ở trạng thái chờ thanh toán.', 409);
+  await cancelOrder(order.order_id, accountId, 'Khách hàng hủy đơn');
+  return { orderCode: order.order_code };
+}
+
+// hủy ngay các đơn chờ thanh toán đã quá hạn của khách này, để trang đơn hàng không hiện đơn đã hết giờ
+async function expireOverdueForCustomer(accountId) {
+  return withTransaction(async (conn) => {
+    const orders = await orderModel.lockExpiredPendingForCustomer(conn, accountId, holdMinutes());
+    for (const order of orders) {
+      await releasePendingOrder(conn, order, 'EXPIRED', 'Hết thời gian thanh toán');
+    }
+    return orders.length;
   });
 }
 
@@ -184,12 +213,14 @@ async function checkout(accountId, rawShowtimeId, state, method) {
 }
 
 // trả về { redirectTo, flash? } chữ ký sai ném lỗi, các trường hợp còn lại đều chuyển trang
-async function handlePaymentReturn(query) {
+async function handlePaymentReturn(query, accountId) {
+  const code = String((query && query.order) || '').toUpperCase();
+  const order = /^GC\d+$/.test(code) ? await orderModel.findByCodeAny(code) : null;
+  if (!order || order.customer_id !== accountId) throw new AppError('Không tìm thấy đơn hàng.', 404);
+
   const r = await paymentService.verifyReturn(query);
   if (!r.valid) throw new AppError('Dữ liệu trả về từ cổng thanh toán không hợp lệ.', 400);
 
-  const order = await orderModel.findByCodeAny(r.orderCode);
-  if (!order) throw new AppError('Không tìm thấy đơn hàng.', 404);
   const confirm = `/booking/orders/${order.order_code}/confirmation`;
 
   if (order.status === 'PAID') return { redirectTo: confirm };          // tải lại trang hoặc IPN gọi lặp
@@ -197,7 +228,7 @@ async function handlePaymentReturn(query) {
   if (r.pending) {
     return {
       redirectTo: '/booking',
-      flash: { type: 'warning', message: `Giao dịch của đơn ${order.order_code} đang được xử lý. Nếu ví đã bị trừ tiền, vui lòng chờ ít phút rồi kiểm tra email hoặc liên hệ GoCinema.` },
+      flash: { type: 'warning', message: `Giao dịch của đơn ${showCode(order.order_code)} đang được xử lý. Nếu ví đã bị trừ tiền, vui lòng chờ ít phút rồi kiểm tra email hoặc liên hệ GoCinema.` },
     };
   }
 
@@ -221,7 +252,7 @@ async function handlePaymentReturn(query) {
   } catch (err) {
     if (!(err instanceof AppError)) throw err;
     // khách đã trả tiền nhưng đơn đã hết hạn cần hoàn tiền thủ công
-    console.error(`[payment] ĐÃ THU TIỀN NHƯNG ĐƠN ${order.order_code} KHÔNG CÒN CHỜ THANH TOÁN (GD ${r.transactionRef})`);
+    console.error(`[payment] ĐÃ THU TIỀN NHƯNG ĐƠN ${showCode(order.order_code)} KHÔNG CÒN CHỜ THANH TOÁN (GD ${r.transactionRef})`);
     return {
       redirectTo: '/booking',
       flash: { type: 'error', message: `Thanh toán đã được ghi nhận nhưng đơn ${order.order_code} đã hết hạn. Vui lòng liên hệ GoCinema để được hoàn tiền.` },
@@ -245,7 +276,8 @@ async function expireUnpaidOrders() {
 // dữ liệu trang xác nhận (chỉ chủ đơn xem được)
 async function getConfirmation(accountId, rawCode) {
   const code = String(rawCode || '').toUpperCase();
-  const order = /^[A-Z0-9]{4,20}$/.test(code) ? await orderModel.findByCode(code, accountId) : null;
+  await expireOverdueForCustomer(accountId);
+  const order = /^[A-Z0-9]{4,20}$/.test(code) ? await orderModel.findByCode(code, accountId, holdMinutes()) : null;
   if (!order) throw new AppError('Không tìm thấy đơn hàng.', 404);
 
   const [tickets, foods, payment] = await Promise.all([
@@ -258,19 +290,25 @@ async function getConfirmation(accountId, rawCode) {
     tickets.forEach((t, i) => { t.qr_image = images[i]; });
   }
   const account = await accountModel.findById(accountId);
+  const secondsLeft = order.status === 'PENDING' ? Math.max(0, Number(order.seconds_left)) : 0;
   return {
     order, tickets, foods, payment,
+    secondsLeft,
+    canRepay: canRepay() && secondsLeft > 0,
     info: tickets[0] || null,
     maskedEmail: account ? maskEmail(account.email) : '',
   };
 }
 
-// dữ liệu form POST sang cổng thanh toán (chỉ chủ đơn, đơn còn chờ thanh toán)
+// dữ liệu form POST sang cổng thanh toán (chỉ chủ đơn, đơn còn chờ thanh toán và còn hạn)
 async function getHostedForm(accountId, rawCode) {
   const code = String(rawCode || '').toUpperCase();
-  const order = /^[A-Z0-9]{4,20}$/.test(code) ? await orderModel.findByCode(code, accountId) : null;
+  const order = /^[A-Z0-9]{4,20}$/.test(code) ? await orderModel.findByCode(code, accountId, holdMinutes()) : null;
   if (!order) throw new AppError('Không tìm thấy đơn hàng.', 404);
   if (order.status !== 'PENDING') return { done: true, code: order.order_code };
+  if (Number(order.seconds_left) <= 0) {
+    throw new AppError('Đơn hàng đã hết thời gian thanh toán, ghế sẽ được nhả. Vui lòng đặt vé lại.', 409);
+  }
   return {
     done: false,
     form: paymentService.buildCheckout({ orderCode: order.order_code, amount: Number(order.total_amount) }),
@@ -279,5 +317,6 @@ async function getHostedForm(accountId, rawCode) {
 
 module.exports = {
   MAX_FOOD_PER_ITEM, PAYMENT_OPTIONS,
-  parseFoods, buildQuote, checkPromo, checkout, expireUnpaidOrders, getConfirmation, handlePaymentReturn, getHostedForm,
+  parseFoods, buildQuote, checkPromo, checkout, expireUnpaidOrders, 
+  getConfirmation, handlePaymentReturn, getHostedForm, cancelMyOrder, expireOverdueForCustomer, canRepay,
 };

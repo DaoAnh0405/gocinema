@@ -1,5 +1,5 @@
 <form method="post" action="<%= (editingId ? '/admin/prices/' + editingId : '/admin/prices') + pageQuery %>" data-price-form>
-  <input type="hidden" name="_csrf" value="<%= priceCsrf %>">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
   <% if (errors.length) { %><ul class="price-errors" role="alert"><% errors.forEach((error) => { %><li><%= error %></li><% }) %></ul><% } %>
   <%- include('../../../components/admin/select', {
     name: 'seat_type_id', label: 'Loại ghế', value: values.seat_type_id,

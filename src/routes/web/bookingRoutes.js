@@ -14,7 +14,7 @@ router.get('/api/booking/cinemas/:cinemaId/movies', catalogController.movies);
 router.get('/api/booking/showtimes', catalogController.showtimes);
 // booking
 router.get('/booking/orders/:code/sepay', ...customerOnly, checkoutController.sepayPage);
-router.get('/booking/payment/sepay/:code/:result', checkoutController.sepayReturn);
+router.get('/booking/payment/sepay/:code/:result', ...customerOnly, checkoutController.sepayReturn);
 
 // 2 chọn ghế (auth)
 router.get('/booking/showtimes/:id/seats', ...customerOnly, bookingController.seatPage);
@@ -29,6 +29,7 @@ router.get('/booking/showtimes/:id/payment', ...customerOnly, checkoutController
 router.post('/booking/showtimes/:id/promo', ...customerOnly, checkoutController.applyPromo);
 router.post('/booking/showtimes/:id/payment', ...customerOnly, checkoutController.pay);
 router.get('/booking/orders/:code/confirmation', ...customerOnly, checkoutController.confirmation);
+router.post('/booking/orders/:code/cancel', ...customerOnly, checkoutController.cancelOrder);
 router.post('/booking/orders/:code/email', ...customerOnly, checkoutController.resendTicketMail);
 
 module.exports = router;
