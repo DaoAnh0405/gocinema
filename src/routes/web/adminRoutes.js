@@ -16,6 +16,8 @@ router.get('/', (req, res) => res.render('pages/admin/dashboard', { title: 'Tổ
 router.use(require('./adminCatalogRoutes'));
 //foods
 router.use(require('./adminFoodRoutes'));
+//showtimes
+router.use(require('./adminShowtimeRoutes'));
 //promotions
 router.use(require('./adminPromotionRoutes'));
 //permissions
