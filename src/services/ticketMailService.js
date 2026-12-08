@@ -4,9 +4,9 @@ const orderModel = require('../models/orderModel');
 const accountModel = require('../models/accountModel');
 const mailService = require('./mailService');
 const qrcodeService = require('./qrcodeService');
-const { money, showLabel } = require('../utils/format');
+const { money, showLabel, orderCode: showCode } = require('../utils/format');
 
-const METHOD_LABEL = { E_WALLET: 'VNPAY', CARD: 'Thẻ', BANK_TRANSFER: 'Chuyển khoản', CASH: 'Tiền mặt' };
+const METHOD_LABEL = { E_WALLET: 'Ví điện tử', CARD: 'Thẻ', BANK_TRANSFER: 'Chuyển khoản', CASH: 'Tiền mặt' };
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 function buildHtml({ name, order, tickets, foods, payment }) {
@@ -34,7 +34,7 @@ function buildHtml({ name, order, tickets, foods, payment }) {
 
   return `<div style="font-family:Arial,Helvetica,sans-serif;max-width:600px;margin:auto;color:#111827">
     <h2 style="color:#d9231a;margin-bottom:4px">GoCinema</h2>
-    <p>Xin chào ${esc(name || 'bạn')}, đơn <strong>${esc(order.order_code)}</strong> đã thanh toán thành công.
+    <p>Xin chào ${esc(name || 'bạn')}, đơn <strong>${esc(showCode(order.order_code))}</strong> đã thanh toán thành công.
        Hãy đưa mã QR bên dưới cho nhân viên soát vé tại rạp <strong>${esc(first.cinema_name)}</strong>.</p>
     ${ticketBlocks}
     <table role="presentation" width="100%" style="font-size:14px;border-top:1px solid #e5e7eb;padding-top:8px">
@@ -52,7 +52,7 @@ function buildText({ order, tickets }) {
   const lines = tickets.map((t) => `- Ghế ${t.seat_row}${t.seat_number} (${t.seat_type_name}) · mã vé ${t.qr_code}`);
   const f = tickets[0];
   return [
-    `Đơn ${order.order_code} đã thanh toán thành công.`,
+    `Đơn ${showCode(order.order_code)} đã thanh toán thành công.`,
     `${f.title} · ${f.cinema_name} · ${f.room_name}`,
     `Suất ${showLabel(f.start_time)} · ${f.screen_format} ${f.language}`,
     ...lines,
@@ -89,7 +89,7 @@ async function sendOrderTickets(orderCode, accountId) {
   const data = { name: account.full_name, order, tickets, foods, payment };
   await mailService.sendMail({
     to: account.email,
-    subject: `GoCinema – Vé xem phim ${tickets[0].title} (${order.order_code})`,
+    subject: `GoCinema – Vé xem phim ${tickets[0].title} (${showCode(order.order_code)})`,
     text: buildText(data),
     html: buildHtml(data),
     attachments,

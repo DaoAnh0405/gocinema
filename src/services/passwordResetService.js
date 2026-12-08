@@ -70,6 +70,7 @@ async function resetPassword(token, newPassword) {
 
   const hash = await bcrypt.hash(newPassword, SALT_ROUNDS);
   const ok = await resetModel.resetPassword(record.token_id, record.account_id, hash);
+  await accountModel.destroyOtherSessions(record.account_id);
   if (!ok) throw new AppError(MSG_INVALID_LINK, 400);
 }
 

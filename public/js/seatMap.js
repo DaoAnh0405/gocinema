@@ -42,9 +42,10 @@
   }
 
   async function api(path, options = {}) {
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
     const res = await fetch(apiBase + path, {
       credentials: 'same-origin',
-      headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
       ...options,
     });
     if (res.redirected && res.url.includes('/login')) {

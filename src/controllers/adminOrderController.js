@@ -6,6 +6,7 @@ const { parseId } = require('../validators/adminCatalogValidator');
 const {
   ORDER_STATUSES, STATUS_LABELS, CHANNELS, CHANNEL_LABELS, REASON_MAX, normalizeOrderFilters, validateCancel,
 } = require('../validators/orderAdminValidator');
+const { orderCode: showCode } = require('../utils/format');
 
 const STYLES = ['/css/adminCatalog.css', '/css/adminOrders.css'];
 
@@ -31,7 +32,7 @@ const list = asyncHandler(async (req, res) => {
 const show = asyncHandler(async (req, res) => {
   const result = await service.detail(requireId(req));
   return res.render('pages/admin/orders/detail', {
-    title: `Đơn ${result.order.order_code}`,
+    title: `Đơn ${showCode(result.order.order_code)}`,
     pageStyles: STYLES,
     pageScripts: ['/js/orderAdmin.js'],
     ...result,
@@ -60,7 +61,7 @@ const cancel = asyncHandler(async (req, res) => {
   if (error) return flashRedirect(req, res, 'error', error, back);
   try {
     const result = await service.cancel(req.session.user, id, reason);
-    return flashRedirect(req, res, 'success', `Đã hủy đơn ${result.order_code}, ghế đã được nhả`, back);
+    return flashRedirect(req, res, 'success', `Đã hủy đơn ${showCode(result.order_code)}, ghế đã được nhả`, back);
   } catch (err) {
     if (err instanceof AppError && err.status === 409) return flashRedirect(req, res, 'error', err.message, back);
     throw err;

@@ -14,6 +14,7 @@ const qrcodeService = require('./qrcodeService');
 const accountModel = require('../models/accountModel');
 const maskEmail = require('../utils/maskEmail');
 const ticketMailService = require('./ticketMailService');
+const { orderCode: showCode } = require('../utils/format');
 
 const MAX_FOOD_PER_ITEM = 10;
 const GATEWAY_OPTIONS = {
@@ -77,7 +78,7 @@ async function buildQuote(accountId, rawShowtimeId, state = {}) {
   let promoError = null;
   if (state.promoCode) {
     try {
-      promo = await promotionService.validate(state.promoCode, subtotal);
+      promo = await promotionService.validate(state.promoCode, subtotal, accountId);
     } catch (err) {
       if (!(err instanceof AppError)) throw err;
       promoError = err.message;        // mã không còn hợp lệ (vd đổi ghế làm đơn thấp hơn mức tối thiểu)
@@ -95,7 +96,7 @@ async function buildQuote(accountId, rawShowtimeId, state = {}) {
 // kiểm tra mã khuyến mãi trên giá trị đơn hiện tại trả về mã đã chuẩn hóa
 async function checkPromo(accountId, rawShowtimeId, state, rawCode) {
   const quote = await buildQuote(accountId, rawShowtimeId, { ...state, promoCode: null });
-  const promo = await promotionService.validate(rawCode, quote.subtotal);
+  const promo = await promotionService.validate(rawCode, quote.subtotal, accountId);
   return promo.code;
 }
 
@@ -212,12 +213,14 @@ async function checkout(accountId, rawShowtimeId, state, method) {
 }
 
 // trả về { redirectTo, flash? } chữ ký sai ném lỗi, các trường hợp còn lại đều chuyển trang
-async function handlePaymentReturn(query) {
+async function handlePaymentReturn(query, accountId) {
+  const code = String((query && query.order) || '').toUpperCase();
+  const order = /^GC\d+$/.test(code) ? await orderModel.findByCodeAny(code) : null;
+  if (!order || order.customer_id !== accountId) throw new AppError('Không tìm thấy đơn hàng.', 404);
+
   const r = await paymentService.verifyReturn(query);
   if (!r.valid) throw new AppError('Dữ liệu trả về từ cổng thanh toán không hợp lệ.', 400);
 
-  const order = await orderModel.findByCodeAny(r.orderCode);
-  if (!order) throw new AppError('Không tìm thấy đơn hàng.', 404);
   const confirm = `/booking/orders/${order.order_code}/confirmation`;
 
   if (order.status === 'PAID') return { redirectTo: confirm };          // tải lại trang hoặc IPN gọi lặp
@@ -225,7 +228,7 @@ async function handlePaymentReturn(query) {
   if (r.pending) {
     return {
       redirectTo: '/booking',
-      flash: { type: 'warning', message: `Giao dịch của đơn ${order.order_code} đang được xử lý. Nếu ví đã bị trừ tiền, vui lòng chờ ít phút rồi kiểm tra email hoặc liên hệ GoCinema.` },
+      flash: { type: 'warning', message: `Giao dịch của đơn ${showCode(order.order_code)} đang được xử lý. Nếu ví đã bị trừ tiền, vui lòng chờ ít phút rồi kiểm tra email hoặc liên hệ GoCinema.` },
     };
   }
 
@@ -249,7 +252,7 @@ async function handlePaymentReturn(query) {
   } catch (err) {
     if (!(err instanceof AppError)) throw err;
     // khách đã trả tiền nhưng đơn đã hết hạn cần hoàn tiền thủ công
-    console.error(`[payment] ĐÃ THU TIỀN NHƯNG ĐƠN ${order.order_code} KHÔNG CÒN CHỜ THANH TOÁN (GD ${r.transactionRef})`);
+    console.error(`[payment] ĐÃ THU TIỀN NHƯNG ĐƠN ${showCode(order.order_code)} KHÔNG CÒN CHỜ THANH TOÁN (GD ${r.transactionRef})`);
     return {
       redirectTo: '/booking',
       flash: { type: 'error', message: `Thanh toán đã được ghi nhận nhưng đơn ${order.order_code} đã hết hạn. Vui lòng liên hệ GoCinema để được hoàn tiền.` },

@@ -21,6 +21,13 @@ function parseDate(raw) {
   return valid ? time : null;
 }
 
+// "GC26 0612 4839 2173" hoặc "gc26-0612-4839-2173" -> "gc26061248392173"
+const SEARCH_CODE = /^(gc)[\s-]*(\d[\d\s-]*)$/i;
+const normalizeSearch = (raw) => {
+  const q = [...raw.trim()].slice(0, SEARCH_MAX).join('');
+  return q.replace(SEARCH_CODE, (_m, prefix, digits) => prefix + digits.replace(/[\s-]/g, ''));
+};
+
 const nextDay = (text) => new Date(parseDate(text) + DAY_MS).toISOString().slice(0, 10);
 
 // bộ lọc danh sách đơn giá trị sai bị bỏ qua, không bao giờ ném lỗi
@@ -30,7 +37,7 @@ function normalizeOrderFilters(input = {}) {
   let to = parseDate(input.to) === null ? '' : input.to;
   if (from && to && from > to) [from, to] = [to, from];
   return {
-    q: typeof input.q === 'string' ? [...input.q.trim()].slice(0, SEARCH_MAX).join('') : '',
+    q: typeof input.q === 'string' ? normalizeSearch(input.q) : '',
     status: ORDER_STATUSES.includes(input.status) ? input.status : '',
     channel: CHANNELS.includes(input.channel) ? input.channel : '',
     cinemaId: parseId(input.cinema_id) || '',

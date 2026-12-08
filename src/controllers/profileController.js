@@ -5,6 +5,7 @@ const maskEmail = require('../utils/maskEmail');
 const { errorMessages } = require('../middlewares/validate');
 const saveSession = require('../utils/saveSession');
 const orderHistoryModel = require('../models/orderHistoryModel');
+const accountModel = require('../models/accountModel');
 
 // profile
 
@@ -102,6 +103,11 @@ const verifyPasswordChange = asyncHandler(async (req, res) => {
       req.session.passwordChange,
       req.body.otp,
     );
+    try {
+      await accountModel.destroyOtherSessions(req.session.user.id, req.sessionID);
+    } catch (err) {
+      console.error('Không hủy được phiên cũ:', err.message);   // không làm hỏng việc đổi mật khẩu
+    }
     delete req.session.passwordChange;
     req.flash('success', 'Đổi mật khẩu thành công');
     await saveSession(req);

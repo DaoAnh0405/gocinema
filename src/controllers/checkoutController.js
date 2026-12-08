@@ -7,6 +7,7 @@ const env = require('../config/env');
 const orderService = require('../services/orderService');
 const foodModel = require('../models/foodModel');
 const ticketMailService = require('../services/ticketMailService'); 
+const { orderCode: showCode } = require('../utils/format');
 
 const showtimeIdOf = (req) => Number.parseInt(req.params.id, 10);
 const statusOf = (err) => err.statusCode || err.status;
@@ -95,7 +96,7 @@ exports.pay = guard((req) => `${base(req)}/payment`, async (req, res) => {
 async function finishReturn(req, res, query) {
   let result;
   try {
-    result = await orderService.handlePaymentReturn(query);
+    result = await orderService.handlePaymentReturn(query, accountIdOf(req));
   } catch (err) {
     if (!(err instanceof AppError)) throw err;
     result = { redirectTo: '/booking', flash: { type: 'error', message: err.message } };
@@ -139,7 +140,7 @@ exports.confirmation = asyncHandler(async (req, res) => {
 exports.cancelOrder = asyncHandler(async (req, res) => {
   try {
     const result = await orderService.cancelMyOrder(accountIdOf(req), req.params.code);
-    req.flash('success', `Đã hủy đơn ${result.orderCode}, ghế đã được nhả.`);
+    req.flash('success', `Đã hủy đơn ${showCode(result.orderCode)}, ghế đã được nhả.`);
   } catch (err) {
     if (!(err instanceof AppError)) throw err;
     req.flash('error', err.message);

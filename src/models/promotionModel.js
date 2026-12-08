@@ -46,11 +46,14 @@ async function findByCode(code) {
   return rows[0] || null;
 }
 
-// giữ chỗ một lượt dùng trả false nếu mã đã hết lượt
+// giữ chỗ một lượt dùng trả false nếu mã đã hết lượt + ktra thời hạn
 async function reserveUse(conn, promotionId) {
   const [res] = await conn.query(
     `UPDATE promotions SET used_count = used_count + 1
-      WHERE promotion_id = ? AND status = 1 AND (quantity IS NULL OR used_count < quantity)`,
+      WHERE promotion_id = ? AND status = 1
+        AND (start_date IS NULL OR start_date <= NOW())
+        AND (end_date   IS NULL OR end_date   >= NOW())
+        AND (quantity   IS NULL OR used_count < quantity)`,
     [promotionId],
   );
   return res.affectedRows === 1;
@@ -156,7 +159,16 @@ async function remove(id) {
   }
 }
 
+async function countCustomerUses(promotionId, customerId) {
+  const rows = await query(
+    `SELECT COUNT(*) AS n FROM orders
+      WHERE promotion_id = ? AND customer_id = ? AND status IN ('PENDING','PAID')`,
+    [promotionId, customerId],
+  );
+  return Number(rows[0].n);
+}
+
 module.exports = {
   PAGE_SIZE, listActive, findByCode, reserveUse, releaseUse,
-  listPage, create, update, remove,
+  listPage, create, update, remove, countCustomerUses,
 };

@@ -16,9 +16,9 @@
     <% } else { %>
       <div class="customer-orders">
         <% orders.forEach(function (order) { %>
-          <article class="customer-order" aria-label="Giao dịch <%= order.order_code %>">
+          <article class="customer-order" aria-label="Giao dịch <%= fmt.orderCode(order.order_code) %>">
             <header class="customer-order__header">
-              <strong>#<%= order.order_code %></strong>
+              <strong>#<%= fmt.orderCode(order.order_code) %></strong>
               <span>Đặt lúc <%= fmt.dateTime(order.created_at) %></span>
               <span class="customer-order__status customer-order__status--<%= order.status.toLowerCase() %>"><%= statusLabels[order.status] %></span>
             </header>
@@ -61,4 +61,28 @@
     <% } %>
   </section>
 </div>
+
+<!-- Modal xác nhận hủy đơn hàng -->
+<dialog class="customer-cancel-dialog"
+        data-cancel-dialog
+        aria-labelledby="customer-cancel-title"
+        aria-describedby="customer-cancel-message">
+  <h2 id="customer-cancel-title">Xác nhận hủy đơn hàng</h2>
+  <p id="customer-cancel-message" data-cancel-message>
+    Bạn có chắc chắn muốn hủy đơn hàng này không?
+  </p>
+  <div class="customer-cancel-dialog__actions">
+    <button type="button"
+            class="customer-order__btn"
+            data-cancel-close>
+      Không, quay lại
+    </button>
+    <button type="button"
+            class="customer-order__btn customer-order__btn--danger"
+            data-cancel-confirm>
+      Xác nhận hủy
+    </button>
+  </div>
+</dialog>
+
 <script src="/js/pendingCountdown.js"></script>

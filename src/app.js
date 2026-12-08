@@ -4,7 +4,8 @@ const helmet = require('helmet');
 const morgan = require('morgan');
 const methodOverride = require('method-override');
 const expressLayouts = require('express-ejs-layouts');
-const { csrfToken } = require('./middlewares/csrf');
+const { csrfToken, csrfGuard } = require('./middlewares/csrf');
+const { authLimiter, mailLimiter, otpLimiter, bookingLimiter } = require('./middlewares/rateLimit');
 
 // config
 const env = require('./config/env');
@@ -20,6 +21,7 @@ const webRoutes = require('./routes/web');
 const apiRoutes = require('./routes/api');
 
 const app = express();
+app.set('trust proxy', 1);
 
 // app configuration
 app.disable('x-powered-by');
@@ -65,11 +67,20 @@ app.use(methodOverride('_method'));
 // static file
 app.use(express.static(path.join(__dirname, '../public')));
 
-// session và view locals
+// session, csrf, view locals
 app.use(sessionMiddleware);
 app.use(refreshSession);
 app.use(csrfToken);
 app.use(viewLocals);
+
+//limit
+app.post(['/login', '/register', '/reset-password/:token'], authLimiter);
+app.post(['/forgot-password', '/profile/password', '/profile/password/resend'], mailLimiter);
+app.post('/profile/password/verify', otpLimiter);
+app.post(['/api/showtimes/:id/hold', '/api/showtimes/:id/release'], bookingLimiter);
+
+//
+app.use(csrfGuard);
 
 // routes
 app.use('/api', apiRoutes);

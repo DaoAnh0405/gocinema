@@ -7,4 +7,5 @@ coverage/
 .vscode/
 tests/
 public/images/foods/uploads/
+public/images/posters/uploads/
 demoOrders.js
