@@ -78,7 +78,7 @@
           <% } %>
           <% orders.forEach((order) => { %>
             <tr>
-              <th scope="row" class="gc-orders__code"><a href="/admin/orders/<%= order.order_id %>"><%= order.order_code %></a></th>
+              <th scope="row" class="gc-orders__code"><a href="/admin/orders/<%= order.order_id %>"><%= fmt.orderCode(order.order_code) %></a></th>
               <td class="text-nowrap"><%= fmt.dateTime(order.created_at) %></td>
               <td>
                 <span class="<%= order.customer_name ? '' : 'gc-orders__guest' %>"><%= order.customerLabel %></span>
@@ -91,7 +91,7 @@
               <td><span class="gc-orders__status gc-orders__status--<%= order.status.toLowerCase() %>"><%= statusLabels[order.status] %></span></td>
               <td>
                 <div class="gc-catalog__actions">
-                  <a class="gc-catalog__icon-button" href="/admin/orders/<%= order.order_id %>" aria-label="Xem đơn <%= order.order_code %>" title="Xem chi tiết"><i class="bi bi-eye" aria-hidden="true"></i></a>
+                  <a class="gc-catalog__icon-button" href="/admin/orders/<%= order.order_id %>" aria-label="Xem đơn <%= fmt.orderCode(order.order_code) %>" title="Xem chi tiết"><i class="bi bi-eye" aria-hidden="true"></i></a>
                 </div>
               </td>
             </tr>

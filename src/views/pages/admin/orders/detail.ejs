@@ -1,4 +1,4 @@
-<section class="gc-catalog gc-orders" aria-label="Chi tiết đơn hàng <%= order.order_code %>">
+<section class="gc-catalog gc-orders" aria-label="Chi tiết đơn hàng <%= fmt.orderCode(order.order_code) %>">
   <div class="gc-orders__head">
     <a class="gc-orders__back" href="/admin/orders"><i class="bi bi-arrow-left" aria-hidden="true"></i> Danh sách đơn hàng</a>
     <% if (order.canCancel && can('MANAGE_ORDERS')) { %>
@@ -8,7 +8,7 @@
 
   <div class="gc-orders__summary">
     <div>
-      <h2 class="gc-orders__title"><%= order.order_code %></h2>
+      <h2 class="gc-orders__title"><%= fmt.orderCode(order.order_code) %></h2>
       <p class="gc-orders__sub">Tạo lúc <%= fmt.dateTime(order.created_at) %> · <%= order.channelLabel %></p>
     </div>
     <span class="gc-orders__status gc-orders__status--<%= order.status.toLowerCase() %>"><%= statusLabels[order.status] %></span>
@@ -93,7 +93,7 @@
 
   <% if (order.canCancel && can('MANAGE_ORDERS')) { %>
     <dialog class="gc-orders__dialog" data-order-cancel-dialog aria-labelledby="order-cancel-title">
-      <h2 id="order-cancel-title">Hủy đơn <%= order.order_code %></h2>
+      <h2 id="order-cancel-title">Hủy đơn <%= fmt.orderCode(order.order_code) %></h2>
       <p>Ghế đang giữ sẽ được nhả và lượt mã giảm giá (nếu có) được hoàn lại. Hành động này không thể hoàn tác.</p>
       <form method="post" action="/admin/orders/<%= order.order_id %>/cancel">
         <input type="hidden" name="_csrf" value="<%= csrfToken %>">

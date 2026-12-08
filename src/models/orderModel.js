@@ -4,19 +4,37 @@ const { partsOf } = require('../utils/vnTime');
 
 // trong transaction
 
-// tạo đơn pending cùng vé và đồ ăn, mã đơn = GC + 2 số năm + order_id 4 chữ số
+// mã đơn = GC + YYMMDD (giờ VN) + 8 số ngẫu nhiên, GC26061248392173
+// không phụ thuộc order_id
+function newOrderCode() {
+  const day = partsOf().ymd.slice(2).replace(/-/g, '');
+  const rand = String(crypto.randomInt(0, 100000000)).padStart(8, '0');
+  return `GC${day}${rand}`;
+}
+
+// order_code là UNIQUE nếu trùng thì sinh mã khác và thử lại, lỗi trùng chỉ làm hỏng
+// câu INSERT đó chứ không hủy transaction, nên thử lại ngay trong cùng transaction được
+async function insertOrder(conn, { customerId, quote }) {
+  for (let attempt = 0; ; attempt += 1) {
+    const orderCode = newOrderCode();
+    try {
+      const [res] = await conn.query(
+        `INSERT INTO orders (order_code, cinema_id, customer_id, channel, promotion_id,
+                             subtotal, discount_amount, total_amount, status)
+         VALUES (?, ?, ?, 'ONLINE', ?, ?, ?, ?, 'PENDING')`,
+        [orderCode, quote.showtime.cinema_id, customerId, quote.promo ? quote.promo.promotionId : null,
+          quote.subtotal, quote.discount, quote.total],
+      );
+      return { orderId: res.insertId, orderCode };
+    } catch (err) {
+      if (err.code !== 'ER_DUP_ENTRY' || attempt >= 4) throw err;
+    }
+  }
+}
+
+// tạo đơn pending cùng vé và đồ ăn
 async function createPending(conn, { customerId, quote }) {
-  const tempCode = `T${crypto.randomBytes(8).toString('hex')}`;
-  const [res] = await conn.query(
-    `INSERT INTO orders (order_code, cinema_id, customer_id, channel, promotion_id,
-                         subtotal, discount_amount, total_amount, status)
-     VALUES (?, ?, ?, 'ONLINE', ?, ?, ?, ?, 'PENDING')`,
-    [tempCode, quote.showtime.cinema_id, customerId, quote.promo ? quote.promo.promotionId : null,
-      quote.subtotal, quote.discount, quote.total],
-  );
-  const orderId = res.insertId;
-  const orderCode = `GC${partsOf().ymd.slice(2, 4)}${String(orderId).padStart(4, '0')}`;
-  await conn.query('UPDATE orders SET order_code = ? WHERE order_id = ?', [orderCode, orderId]);
+  const { orderId, orderCode } = await insertOrder(conn, { customerId, quote });
 
   const rand = () => crypto.randomBytes(6).toString('hex').toUpperCase();
   const tickets = quote.seats.map((s) => [
@@ -145,7 +163,7 @@ async function findByCodeAny(orderCode) {
 }
 
 module.exports = {
-  createPending, lockPendingForCustomer, lockExpiredPending, insertPayment,
+  createPending, newOrderCode, insertOrder, lockPendingForCustomer, lockExpiredPending, insertPayment,
   setPaid, setCancelled, cancelTickets,
   findByCode, listTickets, listFoods, findPayment, findByCodeAny, lockExpiredPendingForCustomer,
 };

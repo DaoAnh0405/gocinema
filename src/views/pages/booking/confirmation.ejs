@@ -7,7 +7,7 @@
     <div class="text-center mb-4">
       <i class="bi bi-check-circle-fill text-success gc-bigicon" aria-hidden="true"></i>
       <h1 class="h3 mt-2">Đặt vé thành công!</h1>
-      <p class="mb-1">Mã đơn <strong><%= order.order_code %></strong>. Hãy đưa mã QR bên dưới cho nhân viên soát vé.</p>
+      <p class="mb-1">Mã đơn <strong><%= fmt.orderCode(order.order_code) %></strong>. Hãy đưa mã QR bên dưới cho nhân viên soát vé.</p>
       <div class="small text-muted">
         Thông tin vé đã được gửi tới <strong><%= locals.maskedEmail || 'email của bạn' %></strong>.
         <form class="d-inline" method="post" action="/booking/orders/<%= order.order_code %>/email" data-once id="resendForm">
@@ -66,7 +66,7 @@
     <div class="row g-4">
       <div class="col-lg-8">
         <div class="alert alert-warning" role="status">
-          Đơn <strong><%= order.order_code %></strong> đang chờ thanh toán.
+          Đơn <strong><%= fmt.orderCode(order.order_code) %></strong> đang chờ thanh toán.
           Còn <strong data-pay-countdown data-seconds-left="<%= secondsLeft %>">--:--</strong> để hoàn tất, sau đó ghế sẽ được nhả và đơn tự hủy.
         </div>
         <% tickets.forEach((t) => { %>
@@ -103,7 +103,7 @@
     </div>
   <% } else { %>
     <div class="alert alert-secondary">
-      Đơn <strong><%= order.order_code %></strong> đã <%= order.status === 'EXPIRED' ? 'hết hạn thanh toán' : 'bị hủy' %>.
+      Đơn <strong><%= fmt.orderCode(order.order_code) %></strong> đã <%= order.status === 'EXPIRED' ? 'hết hạn thanh toán' : 'bị hủy' %>.
       <%= order.cancel_reason ? '(' + order.cancel_reason + ')' : '' %>
     </div>
     <a class="btn btn-danger" href="<%= info ? '/booking/showtimes/' + info.showtime_id + '/seats' : '/booking' %>">Đặt vé lại</a>

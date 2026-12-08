@@ -16,9 +16,9 @@
     <% } else { %>
       <div class="customer-orders">
         <% orders.forEach(function (order) { %>
-          <article class="customer-order" aria-label="Giao dịch <%= order.order_code %>">
+          <article class="customer-order" aria-label="Giao dịch <%= fmt.orderCode(order.order_code) %>">
             <header class="customer-order__header">
-              <strong>#<%= order.order_code %></strong>
+              <strong>#<%= fmt.orderCode(order.order_code) %></strong>
               <span>Đặt lúc <%= fmt.dateTime(order.created_at) %></span>
               <span class="customer-order__status customer-order__status--<%= order.status.toLowerCase() %>"><%= statusLabels[order.status] %></span>
             </header>
