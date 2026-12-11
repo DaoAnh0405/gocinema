@@ -1,7 +1,7 @@
 const router = require('express').Router();
 const controller = require('../../controllers/adminShowtimeController');
 const { requirePermission } = require('../../middlewares/permission');
-const { catalogCsrfToken, verifyCatalogCsrf } = require('../../middlewares/catalogCsrf');
+const { catalogCsrfToken, verifyCatalogCsrf } = require('../../middlewares/csrf');
 const { PERMISSION } = require('../../constants');
 
 router.use('/showtimes', requirePermission(PERMISSION.MANAGE_SHOWTIMES), catalogCsrfToken);

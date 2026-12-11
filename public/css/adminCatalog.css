@@ -30,6 +30,13 @@
     border: 1px solid #e50914;
     color: #fff;
 }
+
+.gc-dash--admin .gc-catalog .gc-catalog__filter-button {
+    color: #dc2626;
+    background: #fff;
+    border-color: #fca5a5;
+}
+
 .gc-dash--admin .gc-catalog .gc-catalog__primary:hover,
 .gc-dash--admin .gc-catalog .gc-catalog__filter-button:hover {
     background: #c40812;

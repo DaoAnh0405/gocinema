@@ -1,0 +1,106 @@
+<%
+  const isOpen = Boolean(currentShift);
+  const action = form ? form.action : '';
+  const problems = form ? (form.fieldErrors || {}) : {};
+  const formMessage = problems._form || '';
+  const cashValue = (name, fallback) => (form && form.action === (name === 'opening_cash' ? 'open' : 'close')
+    ? String(form.values[name] ?? '') : String(fallback));
+  const signed = (n) => (n === 0 ? fmt.money(0) : (n > 0 ? '+' : '−') + fmt.money(Math.abs(n)));
+  const diffClass = (n) => (n === 0 ? 'gc-shift__badge--ok' : 'gc-shift__badge--warn');
+%>
+<section class="gc-shift" aria-label="Ca làm việc" data-shift-page>
+  <div class="row g-3 mb-3">
+    <div class="col-12 col-md-4">
+      <div class="gc-shift__stat">
+        <span class="gc-shift__label">Trạng thái ca</span>
+        <span class="gc-shift__badge <%= isOpen ? 'gc-shift__badge--ok' : 'gc-shift__badge--warn' %>"><%= isOpen ? 'Đang mở' : 'Chưa mở' %></span>
+        <% if (isOpen) { %><span class="gc-shift__sub">Từ <%= fmt.dateTime(currentShift.start_time) %><% if (currentShift.cinema_name) { %> · <%= currentShift.cinema_name %><% } %></span><% } %>
+      </div>
+    </div>
+    <div class="col-6 col-md-4">
+      <div class="gc-shift__stat">
+        <span class="gc-shift__label">Doanh thu ca này</span>
+        <span class="gc-shift__value"><%= fmt.money(isOpen ? currentShift.revenue : 0) %></span>
+      </div>
+    </div>
+    <div class="col-6 col-md-4">
+      <div class="gc-shift__stat">
+        <span class="gc-shift__label">Vé đã bán</span>
+        <span class="gc-shift__value"><%= isOpen ? currentShift.tickets_sold : 0 %></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-12 col-xl-5">
+      <div class="gc-card">
+        <h2 class="h5 mb-3"><%= isOpen ? 'Đóng ca' : 'Mở ca' %></h2>
+
+        <% if (formMessage) { %>
+          <div class="alert alert-danger" role="alert" tabindex="-1" data-shift-errors><%= formMessage %></div>
+        <% } %>
+
+        <% if (isOpen) { %>
+          <dl class="gc-shift__summary">
+            <div><dt>Tiền mặt đầu ca</dt><dd><%= fmt.money(currentShift.opening_cash) %></dd></div>
+            <div><dt>Thu bằng tiền mặt</dt><dd><%= fmt.money(currentShift.cash_revenue) %></dd></div>
+            <div class="gc-shift__summary-total"><dt>Tiền mặt dự kiến trong két</dt><dd><%= fmt.money(currentShift.expected_cash) %></dd></div>
+          </dl>
+          <form method="post" action="/staff/shift/close" data-shift-close-form data-expected="<%= currentShift.expected_cash %>">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <label class="form-label" for="shift-closing-cash">Tiền mặt thực tế trong két (đ) <span class="gc-shift__required" aria-hidden="true">*</span></label>
+            <input class="form-control <%= action === 'close' && problems.closing_cash ? 'is-invalid' : '' %>" id="shift-closing-cash" name="closing_cash" type="number" min="0" max="<%= maxCash %>" step="1" required inputmode="numeric" value="<%= cashValue('closing_cash', currentShift.expected_cash) %>" <%= action === 'close' && problems.closing_cash ? 'aria-describedby=error-shift-closing_cash' : '' %>>
+            <% if (action === 'close' && problems.closing_cash) { %><p class="gc-shift__field-error" id="error-shift-closing_cash"><%= problems.closing_cash %></p><% } %>
+            <p class="gc-shift__hint" data-shift-diff hidden></p>
+            <div class="mt-3"><button class="btn btn-accent" type="submit">Đóng ca</button></div>
+          </form>
+        <% } else { %>
+          <p class="text-muted">Mở ca trước khi bán vé tại quầy.</p>
+          <form method="post" action="/staff/shift/open">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <label class="form-label" for="shift-opening-cash">Tiền mặt đầu ca (đ) <span class="gc-shift__required" aria-hidden="true">*</span></label>
+            <input class="form-control <%= action === 'open' && problems.opening_cash ? 'is-invalid' : '' %>" id="shift-opening-cash" name="opening_cash" type="number" min="0" max="<%= maxCash %>" step="1" required inputmode="numeric" value="<%= cashValue('opening_cash', 2000000) %>" <%= action === 'open' && problems.opening_cash ? 'aria-describedby=error-shift-opening_cash' : '' %>>
+            <% if (action === 'open' && problems.opening_cash) { %><p class="gc-shift__field-error" id="error-shift-opening_cash"><%= problems.opening_cash %></p><% } %>
+            <div class="mt-3"><button class="btn btn-accent" type="submit">Mở ca</button></div>
+          </form>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="col-12 col-xl-7">
+      <div class="gc-card">
+        <h2 class="h5 mb-3">Ca gần đây</h2>
+        <div class="gc-shift__scroll">
+          <table class="table gc-shift__table">
+            <caption class="visually-hidden">Các ca làm việc đã đóng gần đây</caption>
+            <thead>
+              <tr><th scope="col">Ngày</th><th scope="col">Thời gian</th><th scope="col">Doanh thu</th><th scope="col">Chênh lệch</th></tr>
+            </thead>
+            <tbody>
+              <% if (!recentShifts.length) { %>
+                <tr><td colspan="4" class="gc-shift__empty"><i class="bi bi-clock-history" aria-hidden="true"></i><p>Chưa có ca nào được đóng.</p></td></tr>
+              <% } %>
+              <% recentShifts.forEach((shift) => { %>
+                <tr>
+                  <td class="text-nowrap"><%= fmt.date(shift.start_time) %></td>
+                  <td class="text-nowrap"><%= new Date(shift.start_time).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Ho_Chi_Minh' }) %> – <%= new Date(shift.end_time).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Ho_Chi_Minh' }) %></td>
+                  <td class="text-nowrap"><%= fmt.money(shift.revenue) %></td>
+                  <td><span class="gc-shift__badge <%= diffClass(shift.difference) %>"><%= signed(shift.difference) %></span></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <dialog class="gc-shift__dialog" data-shift-dialog aria-labelledby="shift-dialog-title" aria-describedby="shift-dialog-message">
+    <h2 id="shift-dialog-title">Xác nhận đóng ca</h2>
+    <p id="shift-dialog-message" data-shift-dialog-message>Sau khi đóng ca, bạn không thể bán vé tại quầy cho đến khi mở ca mới.</p>
+    <div class="gc-shift__dialog-actions">
+      <button class="btn btn-outline-secondary" type="button" data-shift-cancel autofocus>Hủy</button>
+      <button class="btn btn-accent" type="button" data-shift-confirm>Đóng ca</button>
+    </div>
+  </dialog>
+</section>
