@@ -1,0 +1,145 @@
+/* Ca làm việc */
+
+.gc-dash--staff .gc-shift__stat {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    height: 100%;
+    padding: 16px 20px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+}
+.gc-dash--staff .gc-shift__label {
+    color: #64748b;
+    font-size: 13px;
+}
+.gc-dash--staff .gc-shift__value {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+.gc-dash--staff .gc-shift__sub {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.gc-dash--staff .gc-shift__badge {
+    align-self: flex-start;
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.gc-dash--staff .gc-shift__badge--ok {
+    color: #166534;
+    background: #dcfce7;
+}
+.gc-dash--staff .gc-shift__badge--warn {
+    color: #92400e;
+    background: #fef3c7;
+}
+
+.gc-dash--staff .gc-shift__summary {
+    margin: 0 0 16px;
+}
+.gc-dash--staff .gc-shift__summary > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0;
+}
+.gc-dash--staff .gc-shift__summary dt {
+    font-weight: 400;
+    color: #64748b;
+}
+.gc-dash--staff .gc-shift__summary dd {
+    margin: 0;
+}
+.gc-dash--staff .gc-shift__summary-total {
+    margin-top: 6px;
+    padding-top: 10px !important;
+    border-top: 1px dashed #e5e7eb;
+    font-weight: 700;
+}
+.gc-dash--staff .gc-shift__summary-total dt {
+    color: inherit;
+    font-weight: 700;
+}
+
+.gc-dash--staff .gc-shift__required {
+    color: var(--accent);
+}
+.gc-dash--staff .gc-shift__field-error {
+    margin: 6px 0 0;
+    color: #b91c1c;
+    font-size: 13px;
+}
+.gc-dash--staff .gc-shift__hint {
+    margin: 8px 0 0;
+    font-size: 13px;
+    font-weight: 600;
+}
+.gc-dash--staff .gc-shift__hint[hidden] {
+    display: none;
+}
+.gc-dash--staff .gc-shift__hint--ok {
+    color: #166534;
+}
+.gc-dash--staff .gc-shift__hint--warn {
+    color: #92400e;
+}
+
+.gc-dash--staff .gc-shift__scroll {
+    overflow-x: auto;
+}
+.gc-dash--staff .gc-shift__table {
+    min-width: 440px;
+    margin-bottom: 0;
+}
+.gc-dash--staff .gc-shift__table th {
+    color: #64748b;
+    font-weight: 600;
+    font-size: 14px;
+}
+.gc-dash--staff .gc-shift__empty {
+    padding: 28px 12px;
+    color: #64748b;
+    text-align: center;
+}
+.gc-dash--staff .gc-shift__empty i {
+    font-size: 28px;
+}
+.gc-dash--staff .gc-shift__empty p {
+    margin: 6px 0 0;
+}
+
+/* hộp thoại xác nhận đóng ca */
+.gc-dash--staff .gc-shift__dialog {
+    width: calc(100% - 32px);
+    max-width: 440px;
+    padding: 24px 26px;
+    color: #1e293b;
+    background: #fff;
+    border: 0;
+    border-radius: 10px;
+    box-shadow: 0 15px 60px rgb(0 0 0 / 22%);
+}
+.gc-dash--staff .gc-shift__dialog:not([open]) {
+    display: none;
+}
+.gc-dash--staff .gc-shift__dialog::backdrop {
+    background: rgb(0 0 0 / 45%);
+}
+.gc-dash--staff .gc-shift__dialog h2 {
+    margin: 0 0 12px;
+    font-size: 19px;
+}
+.gc-dash--staff .gc-shift__dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 20px;
+}
