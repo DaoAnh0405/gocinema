@@ -11,7 +11,10 @@
     "db:reset": "docker compose down -v && docker compose up -d --wait",
     "test": "cross-env DB_NAME=gocinema_test jest --runInBand",
     "seed:admin": "node src/database/seeds/createAdmin.js",
-    "seed:demo": "node src/database/seeds/demoOrders.js"
+    "seed:demo": "node src/database/seeds/demoOrders.js",
+    "counter:dbtest": "node scripts/setupCounterTestDb.js",
+    "test:counter": "node --test scripts/counterTest.js",
+    "dev:counter:test": "cross-env DB_NAME=gocinema_counter_dbtest PORT=3001 APP_URL=http://localhost:3001 nodemon src/server.js"
   },
   "keywords": [],
   "author": "",

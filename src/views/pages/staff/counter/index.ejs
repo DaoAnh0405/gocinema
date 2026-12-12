@@ -1,6 +1,63 @@
-<div class="gc-card">
-  <h2 class="h5">Bán vé tại quầy</h2>
-  <p class="text-muted mb-0">
-    Ca làm việc đang mở từ <%= fmt.dateTime(currentShift.start_time) %>. DEMO.
-  </p>
+<div class="counter" data-counter data-showtime="<%= showtime?.showtime_id || '' %>">
+  <div class="counter-status"><span><i class="bi bi-building"></i> <%= currentShift.cinema_name || 'Chưa gán rạp trực ca' %></span><span class="counter-open">● Ca đang mở</span></div>
+  <div class="alert alert-danger" role="alert" data-error hidden></div>
+  <div class="counter-grid">
+    <div class="counter-left">
+      <section class="counter-panel" aria-labelledby="choose-showtime">
+        <h2 id="choose-showtime">Chọn phim và suất chiếu</h2>
+        <div class="counter-pills" data-movies>
+          <% movies.forEach(movie => { %>
+            <button type="button" class="counter-pill <%= movie.movie_id === movieId ? 'active' : '' %>" data-movie="<%= movie.movie_id %>"><%= movie.title %></button>
+          <% }) %>
+        </div>
+        <% if (!movies.length) { %><p class="counter-empty">Chưa có phim đang mở bán tại rạp trực ca.</p><% } %>
+        <p class="counter-label">Suất chiếu sắp tới · Giờ Việt Nam</p>
+        <div class="counter-pills" data-showtimes>
+          <% showtimes.forEach(item => { %>
+            <a class="counter-pill <%= item.showtime_id === showtime?.showtime_id ? 'active' : '' %>" href="/staff/counter?showtime=<%= item.showtime_id %>" data-showtime-link><strong><%= new Intl.DateTimeFormat('vi-VN', {hour:'2-digit',minute:'2-digit',timeZone:'Asia/Ho_Chi_Minh'}).format(new Date(item.start_time)) %></strong><small><%= fmt.date(item.start_time) %> · <%= item.room_name %> · <%= item.screen_format %></small></a>
+          <% }) %>
+        </div>
+      </section>
+      <section class="counter-panel" aria-labelledby="choose-seats">
+        <div class="counter-panel-heading"><h2 id="choose-seats">Chọn ghế</h2><button type="button" class="counter-link" data-refresh <%= !showtime ? 'disabled' : '' %>><i class="bi bi-arrow-clockwise"></i> Tải lại</button></div>
+        <% if (showtime) { %>
+          <p class="counter-muted"><%= showtime.room_name %> · <%= showtime.screen_format %> · <%= showtime.language || 'Tiếng Việt' %> · Tối đa 8 ghế</p>
+          <div class="counter-seat-scroll"><div class="counter-screen">MÀN HÌNH</div>
+            <div class="counter-seat-map" data-seat-map data-pairs="<%= JSON.stringify(pairs) %>">
+              <% const byRow = new Map(); seats.forEach(seat => { if (!byRow.has(seat.row)) byRow.set(seat.row, []); byRow.get(seat.row).push(seat); });
+                 const columns = Math.max(0, ...seats.map(seat => seat.number));
+                 [...byRow].sort((a,b) => a[0].length - b[0].length || a[0].localeCompare(b[0])).forEach(([row, items]) => { %>
+                <div class="counter-seat-row"><span class="counter-row-label"><%= row %></span>
+                  <% for (let column = 1; column <= columns; column++) { const seat = items.find(item => item.number === column); if (!seat) { %>
+                    <span class="counter-seat-gap"></span>
+                  <% } else { %>
+                    <button type="button" class="counter-seat counter-seat--<%= seat.type.toLowerCase() %>" data-seat="<%= seat.id %>" data-label="<%= seat.label %>" data-price="<%= seat.price ?? '' %>" data-state="<%= seat.state %>" data-seconds="<%= seat.secondsLeft || 0 %>" aria-label="Ghế <%= seat.label %>, <%= seat.type %><%= seat.price === null ? ', chưa có giá' : ', ' + fmt.money(seat.price) %>" aria-pressed="<%= seat.state === 'mine' %>" <%= ['sold','held'].includes(seat.state) || seat.price === null ? 'disabled' : '' %>><%= seat.state === 'sold' ? '×' : seat.number %></button>
+                  <% } } %><span class="counter-row-label"><%= row %></span>
+                </div>
+              <% }) %>
+            </div>
+          </div>
+          <div class="counter-legend"><span><i class="legend-sold">×</i> Đã bán / đang giữ</span><span><i></i> Standard</span><span><i class="legend-vip"></i> VIP</span><span><i class="legend-couple"></i> Couple</span><span><i class="legend-selected"></i> Đang chọn</span></div>
+          <p class="counter-muted" data-countdown aria-live="polite">Chọn ghế để bắt đầu giữ chỗ.</p>
+        <% } else { %><div class="counter-empty"><i class="bi bi-ticket-perforated"></i><p>Chọn suất chiếu để xem sơ đồ ghế.</p></div><% } %>
+      </section>
+      <section class="counter-panel" aria-labelledby="choose-food"><h2 id="choose-food">Chọn đồ ăn</h2>
+        <% if (!foods.length) { %><p class="counter-empty">Chưa có đồ ăn đang bán.</p><% } %>
+        <% foods.forEach(food => { %>
+          <div class="counter-food" data-food="<%= food.food_id %>" data-price="<%= food.price %>" data-name="<%= food.food_name %>">
+            <div><strong><%= food.food_name %></strong><small><%= fmt.money(food.price) %></small></div>
+            <div class="counter-stepper"><button type="button" data-step="-1" aria-label="Giảm <%= food.food_name %>">−</button><output>0</output><button type="button" data-step="1" aria-label="Thêm <%= food.food_name %>">+</button></div>
+          </div>
+        <% }) %>
+      </section>
+    </div>
+    <aside class="counter-panel counter-summary" aria-labelledby="order-heading"><h2 id="order-heading">Đơn hàng</h2>
+      <% if (showtime) { %><h3><%= showtime.title %></h3><p class="counter-muted"><%= showtime.room_name %> · <%= fmt.dateTime(showtime.start_time) %></p><% } else { %><p class="counter-muted">Chưa chọn suất chiếu</p><% } %>
+      <div class="counter-lines" data-lines><p class="counter-muted">Chưa có ghế và đồ ăn.</p></div>
+      <div class="counter-total"><strong>Tổng cộng</strong><strong data-total>0 đ</strong></div>
+      <fieldset class="counter-method" disabled><legend>Phương thức thanh toán</legend><label><input type="radio" name="method" checked> Tiền mặt</label><label><input type="radio" name="method"> SePay</label></fieldset>
+      <button class="counter-pay" type="button" disabled><i class="bi bi-printer"></i> Thanh toán và in vé</button>
+      <p class="counter-muted counter-note">Chức năng thanh toán sẽ được bổ sung sau.</p>
+    </aside>
+  </div>
 </div>
