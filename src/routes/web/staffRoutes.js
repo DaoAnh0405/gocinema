@@ -17,5 +17,7 @@ router.get('/', asyncHandler(async (req, res) => res.render('pages/staff/dashboa
 router.use(require('./staffShiftRoutes'));
 //counter (bán vé, bắt buộc có ca)
 router.use(require('./staffCounterRoutes'));
+//checkin
+router.use(require('./staffCheckinRoutes'));
 
 module.exports = router;
