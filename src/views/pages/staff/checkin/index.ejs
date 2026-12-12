@@ -1,0 +1,81 @@
+<%
+  const problems = form ? (form.fieldErrors || {}) : {};
+  const codeValue = form ? form.values.code : '';
+  const hm = (value) => new Date(value).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Ho_Chi_Minh' });
+  const seatOf = (t) => t.seat_row + t.seat_number;
+%>
+<section class="gc-checkin" aria-label="Soát vé" data-checkin-page>
+  <div class="row g-3">
+    <div class="col-12 col-xl-6">
+      <div class="gc-card">
+        <h2 class="h5 mb-3">Quét hoặc nhập mã vé</h2>
+
+        <div class="gc-checkin__scan" data-checkin-scan>
+          <video class="gc-checkin__video" data-checkin-video playsinline muted hidden></video>
+          <div class="gc-checkin__placeholder" data-checkin-placeholder>
+            <i class="bi bi-qr-code-scan" aria-hidden="true"></i>
+            <span>Đưa mã QR vào khung quét hoặc nhập mã bên dưới</span>
+          </div>
+        </div>
+        <div class="gc-checkin__camera" data-checkin-camera-bar hidden>
+          <button class="btn btn-outline-secondary btn-sm" type="button" data-checkin-camera-start><i class="bi bi-camera-video" aria-hidden="true"></i> Bật camera</button>
+          <button class="btn btn-outline-secondary btn-sm" type="button" data-checkin-camera-stop hidden><i class="bi bi-camera-video-off" aria-hidden="true"></i> Tắt camera</button>
+          <span class="gc-checkin__camera-msg" data-checkin-camera-msg role="status"></span>
+        </div>
+
+        <form class="mt-3" method="post" action="/staff/checkin" data-checkin-form>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <label class="form-label" for="checkin-code">Mã vé</label>
+          <div class="d-flex gap-2">
+            <input class="form-control <%= problems.code ? 'is-invalid' : '' %>" id="checkin-code" name="code" maxlength="50" required autofocus autocomplete="off" spellcheck="false" placeholder="VD: QR-GC26121266668888-1" value="<%= codeValue %>" <%= problems.code ? 'aria-describedby=error-checkin-code' : '' %>>
+            <button class="btn btn-accent" type="submit">Kiểm tra</button>
+          </div>
+          <% if (problems.code) { %><p class="gc-checkin__field-error" id="error-checkin-code"><%= problems.code %></p><% } %>
+        </form>
+
+        <% if (result) {
+             const t = result.ticket; %>
+          <div class="gc-checkin__result gc-checkin__result--<%= result.ok ? 'ok' : 'bad' %>" role="<%= result.ok ? 'status' : 'alert' %>" tabindex="-1" data-checkin-result>
+            <strong class="gc-checkin__result-title"><i class="bi <%= result.ok ? 'bi-check-circle-fill' : 'bi-x-circle-fill' %>" aria-hidden="true"></i> <%= result.title %></strong>
+            <% if (result.detail) { %><p class="gc-checkin__result-detail"><%= result.detail %></p><% } %>
+            <% if (t) { %>
+              <dl class="gc-checkin__facts">
+                <div><dt>Phim</dt><dd><%= t.title %></dd></div>
+                <div><dt>Suất chiếu</dt><dd><%= t.room_name %> · <%= hm(t.start_time) %> · <%= fmt.date(t.start_time) %></dd></div>
+                <div><dt>Ghế</dt><dd><%= seatOf(t) %> (<%= t.seat_type_name %>)</dd></div>
+                <div><dt>Mã đơn</dt><dd><%= t.order_code %></dd></div>
+              </dl>
+            <% } %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="col-12 col-xl-6">
+      <div class="gc-card">
+        <h2 class="h5 mb-3">Lượt soát gần đây</h2>
+        <div class="gc-checkin__scroll">
+          <table class="table gc-checkin__table">
+            <caption class="visually-hidden">Các vé bạn đã soát gần đây</caption>
+            <thead>
+              <tr><th scope="col">Giờ</th><th scope="col">Mã vé</th><th scope="col">Ghế</th><th scope="col">Suất chiếu</th></tr>
+            </thead>
+            <tbody>
+              <% if (!recent.length) { %>
+                <tr><td colspan="4" class="gc-checkin__empty"><i class="bi bi-qr-code-scan" aria-hidden="true"></i><p>Bạn chưa soát vé nào.</p></td></tr>
+              <% } %>
+              <% recent.forEach((item) => { %>
+                <tr>
+                  <td class="text-nowrap"><%= hm(item.checked_in_at) %></td>
+                  <td class="gc-checkin__code"><%= item.qr_code %></td>
+                  <td><%= seatOf(item) %></td>
+                  <td><%= item.title %><span class="gc-checkin__sub"><%= item.room_name %> · <%= hm(item.start_time) %></span></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
