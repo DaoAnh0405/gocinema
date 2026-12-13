@@ -1,0 +1,107 @@
+<%
+  const hm = (value) => new Date(value).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Ho_Chi_Minh' });
+  const url = (ymd, showtimeId) => {
+    const params = new URLSearchParams({ date: ymd });
+    if (showtimeId) params.set('showtime', String(showtimeId));
+    return '/staff/showtimes?' + params.toString();
+  };
+  const seatStateText = { available: 'còn trống', sold: 'đã bán', held: 'đang giữ' };
+  const seatMark = { available: null, sold: '×', held: '…' };
+  // chọn một suất thì cả vùng nội dung chuyển sang sơ đồ ghế của suất đó
+  const showMap = Boolean(selected && seatMap);
+%>
+<section class="gc-showtimes" aria-label="Lịch chiếu và ghế">
+  <% if (!showMap) { %>
+  <div class="gc-card">
+    <nav class="gc-showtimes__days" aria-label="Chọn ngày">
+      <% days.forEach((day) => { %>
+        <a class="btn btn-sm gc-showtimes__day <%= day.ymd === date ? 'is-active' : '' %>" href="<%= url(day.ymd) %>" <%= day.ymd === date ? 'aria-current=page' : '' %>><%= day.label %></a>
+      <% }) %>
+    </nav>
+
+    <div class="gc-showtimes__scroll">
+      <table class="table gc-showtimes__table">
+        <caption class="visually-hidden">Suất chiếu trong ngày <%= fmt.date(date) %></caption>
+        <thead>
+          <tr>
+            <th scope="col">Giờ</th><th scope="col">Phim</th><th scope="col">Phòng</th>
+            <th scope="col">Ghế đã bán</th><th scope="col">Trạng thái</th><th scope="col"><span class="visually-hidden">Sơ đồ ghế</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (!showtimes.length) { %>
+            <tr><td colspan="6" class="gc-showtimes__empty"><i class="bi bi-calendar-x" aria-hidden="true"></i><p>Không có suất chiếu nào trong ngày này.</p></td></tr>
+          <% } %>
+          <% showtimes.forEach((s) => { %>
+            <tr>
+              <td class="text-nowrap"><strong><%= hm(s.start_time) %></strong><span class="gc-showtimes__sub">đến <%= hm(s.end_time) %></span></td>
+              <td><%= s.title %><span class="gc-showtimes__sub"><%= s.screen_format %><% if (s.language) { %> · <%= s.language %><% } %></span></td>
+              <td class="text-nowrap"><%= s.room_name %><% if (allCinemas) { %><span class="gc-showtimes__sub"><%= s.cinema_name %></span><% } %></td>
+              <td>
+                <div class="gc-showtimes__sold">
+                  <progress class="gc-showtimes__bar" max="<%= s.total_seats %>" value="<%= s.sold_seats %>" aria-label="Ghế đã bán"><%= s.sold_seats %>/<%= s.total_seats %></progress>
+                  <span class="text-nowrap"><%= s.sold_seats %>/<%= s.total_seats %></span>
+                </div>
+                <% if (s.held_seats) { %><span class="gc-showtimes__sub"><%= s.held_seats %> ghế đang giữ</span><% } %>
+              </td>
+              <td><span class="gc-showtimes__phase gc-showtimes__phase--<%= s.phase.toLowerCase() %>"><%= phaseLabels[s.phase] %></span></td>
+              <td class="text-end"><a class="btn btn-sm btn-outline-secondary text-nowrap" href="<%= url(date, s.showtime_id) %>">Xem sơ đồ ghế</a></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <% } else { %>
+    <div class="gc-card" id="seat-map">
+      <a class="gc-showtimes__back" href="<%= url(date) %>"><i class="bi bi-arrow-left" aria-hidden="true"></i> Quay lại lịch chiếu ngày <%= fmt.date(date) %></a>
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+        <div>
+          <h2 class="h5 mb-1"><%= selected.title %> · <%= selected.room_name %> · <%= hm(selected.start_time) %></h2>
+          <span class="gc-showtimes__sub"><%= selected.cinema_name %> · <%= selected.screen_format %><% if (selected.language) { %> · <%= selected.language %><% } %></span>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+          <span class="gc-showtimes__phase gc-showtimes__phase--<%= selected.phase.toLowerCase() %>"><%= phaseLabels[selected.phase] %></span>
+          <a class="btn btn-sm btn-outline-secondary" href="<%= url(date, selected.showtime_id) %>"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Làm mới</a>
+        </div>
+      </div>
+
+      <% if (selected.room_status !== 1) { %><div class="alert alert-warning py-2">Phòng chiếu đang bảo trì.</div><% } %>
+
+      <dl class="gc-seatmap__totals">
+        <div><dt>Tổng ghế</dt><dd><%= selected.total_seats %></dd></div>
+        <div><dt>Đã bán</dt><dd><%= seatMap.counts.sold %></dd></div>
+        <div><dt>Đang giữ</dt><dd><%= seatMap.counts.held %></dd></div>
+        <div><dt>Còn trống</dt><dd><%= seatMap.counts.available %></dd></div>
+      </dl>
+
+      <div class="gc-seatmap__screen" aria-hidden="true"></div>
+      <div class="gc-seatmap__screen-label">MÀN HÌNH</div>
+
+      <% if (!seatMap.rows.length) { %>
+        <p class="text-muted text-center mb-0">Suất chiếu này chưa có sơ đồ ghế.</p>
+      <% } else { %>
+        <div class="gc-seatmap__grid">
+          <% seatMap.rows.forEach((row) => { %>
+            <div class="gc-seatmap__row" role="group" aria-label="Hàng <%= row.row %>">
+              <span class="gc-seatmap__label" aria-hidden="true"><%= row.row %></span>
+              <%# cùng chiều với sơ đồ chọn ghế của khách để hai bên nhìn ra cùng một vị trí %>
+              <% row.seats.slice().reverse().forEach((seat) => { %>
+                <span class="gc-seatmap__seat gc-seatmap__seat--<%= seat.type.toLowerCase() %> gc-seatmap__seat--<%= seat.state %>" role="img" aria-label="Ghế <%= row.row %><%= seat.number %>, <%= seat.type %>, <%= seatStateText[seat.state] %>" title="<%= row.row %><%= seat.number %> · <%= seat.type %> · <%= seatStateText[seat.state] %>"><%= seatMark[seat.state] || seat.number %></span>
+              <% }) %>
+              <span class="gc-seatmap__label" aria-hidden="true"><%= row.row %></span>
+            </div>
+          <% }) %>
+        </div>
+
+        <div class="gc-seatmap__legend">
+          <span><i class="gc-seatmap__seat gc-seatmap__seat--sold" aria-hidden="true">×</i>Đã bán</span>
+          <span><i class="gc-seatmap__seat gc-seatmap__seat--held" aria-hidden="true">…</i>Đang giữ</span>
+          <% seatMap.types.forEach((type) => { %>
+            <span><i class="gc-seatmap__seat gc-seatmap__seat--<%= type.toLowerCase() %>" aria-hidden="true"></i><%= type %></span>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+  <% } %>
+</section>

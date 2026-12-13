@@ -1,0 +1,208 @@
+/* Lịch chiếu & ghế */
+
+.gc-dash--staff .gc-showtimes__days {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+.gc-dash--staff .gc-showtimes__day {
+    color: #1d1f27;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+}
+.gc-dash--staff .gc-showtimes__day:hover {
+    border-color: var(--accent);
+    color: #1d1f27;
+}
+.gc-dash--staff .gc-showtimes__day.is-active {
+    color: #fff;
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.gc-dash--staff .gc-showtimes__table {
+    min-width: 760px;
+    margin-bottom: 0;
+}
+.gc-dash--staff .gc-showtimes__table th {
+    color: #64748b;
+    font-weight: 600;
+    font-size: 14px;
+}
+.gc-dash--staff .gc-showtimes__sub {
+    display: block;
+    color: #64748b;
+    font-size: 12px;
+}
+.gc-dash--staff .gc-showtimes__sold {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+}
+.gc-dash--staff .gc-showtimes__bar {
+    width: 110px;
+    height: 8px;
+    accent-color: var(--accent);
+}
+.gc-dash--staff .gc-showtimes__empty {
+    padding: 28px 12px;
+    color: #64748b;
+    text-align: center;
+}
+.gc-dash--staff .gc-showtimes__empty i {
+    font-size: 28px;
+}
+.gc-dash--staff .gc-showtimes__empty p {
+    margin: 6px 0 0;
+}
+
+.gc-dash--staff .gc-showtimes__phase {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.gc-dash--staff .gc-showtimes__phase--upcoming {
+    color: #1d4ed8;
+    background: #dbeafe;
+}
+.gc-dash--staff .gc-showtimes__phase--playing {
+    color: #166534;
+    background: #dcfce7;
+}
+.gc-dash--staff .gc-showtimes__phase--ended {
+    color: #475569;
+    background: #e5e7eb;
+}
+.gc-dash--staff .gc-showtimes__phase--closed {
+    color: #92400e;
+    background: #fef3c7;
+}
+.gc-dash--staff .gc-showtimes__phase--cancelled {
+    color: #991b1b;
+    background: #fee2e2;
+}
+
+/* sơ đồ ghế chỉ đọc */
+.gc-dash--staff .gc-showtimes__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 14px;
+    color: #1d1f27;
+    font-weight: 600;
+    text-decoration: none;
+}
+.gc-dash--staff .gc-showtimes__back:hover {
+    color: var(--accent);
+}
+
+.gc-dash--staff .gc-seatmap__totals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+    margin: 0 0 20px;
+}
+.gc-dash--staff .gc-seatmap__totals dt {
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 400;
+}
+.gc-dash--staff .gc-seatmap__totals dd {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+}
+.gc-dash--staff .gc-seatmap__screen {
+    width: min(380px, 70%);
+    height: 8px;
+    margin: 0 auto 6px;
+    border-radius: 6px;
+    background: #cbd5e1;
+}
+.gc-dash--staff .gc-seatmap__screen-label {
+    margin-bottom: 20px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: #64748b;
+}
+.gc-dash--staff .gc-seatmap__grid {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+}
+.gc-dash--staff .gc-seatmap__row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.gc-dash--staff .gc-seatmap__label {
+    width: 26px;
+    text-align: center;
+    font-weight: 600;
+    color: #64748b;
+}
+.gc-dash--staff .gc-seatmap__seat {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border: 1px solid #64748b;
+    border-radius: 8px;
+    background: #f1f3f7;
+    color: #1f2937;
+    font-size: 13px;
+    font-style: normal;
+    font-weight: 600;
+}
+.gc-dash--staff .gc-seatmap__seat--vip {
+    background: #f7edd6;
+    border-color: #a37a2c;
+    color: #6b4e12;
+}
+.gc-dash--staff .gc-seatmap__seat--couple {
+    width: 74px;
+    background: #dfe5f4;
+    border-color: #1e3a8a;
+    color: #1e3a8a;
+}
+.gc-dash--staff .gc-seatmap__seat--held {
+    background: #fef3c7;
+    border-color: #d97706;
+    color: #92400e;
+}
+.gc-dash--staff .gc-seatmap__seat--sold {
+    background: #e5e7eb;
+    border-color: #d1d5db;
+    color: #6b7280;
+}
+.gc-dash--staff .gc-seatmap__legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px 22px;
+    margin-top: 18px;
+    font-size: 13px;
+    color: #64748b;
+}
+.gc-dash--staff .gc-seatmap__legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+.gc-dash--staff .gc-seatmap__legend .gc-seatmap__seat {
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    font-size: 11px;
+}

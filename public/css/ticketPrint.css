@@ -1,0 +1,82 @@
+/* Trang in lại vé */
+
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    padding: 16px;
+    color: #111827;
+    background: #f3f4f6;
+    font: 14px/1.45 "Segoe UI", system-ui, sans-serif;
+}
+.gc-print__bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    max-width: 380px;
+    margin: 0 auto 14px;
+}
+.gc-print__bar button {
+    padding: 7px 16px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    background: #fff;
+    font: inherit;
+    cursor: pointer;
+}
+.gc-print__bar button[data-print] {
+    color: #fff;
+    background: #d9231a;
+    border-color: #d9231a;
+}
+
+.gc-print__ticket {
+    width: 380px;
+    max-width: 100%;
+    margin: 0 auto 16px;
+    padding: 18px 20px;
+    background: #fff;
+    border: 1px dashed #6b7280;
+    border-radius: 10px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+.gc-print__ticket header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e5e7eb;
+    font-size: 12px;
+    color: #4b5563;
+}
+.gc-print__brand { font-size: 20px; color: #d9231a; }
+.gc-print__ticket h1 { margin: 12px 0 8px; font-size: 20px; line-height: 1.25; }
+.gc-print__ticket dl { margin: 0; }
+.gc-print__ticket dl > div { display: flex; gap: 10px; padding: 2px 0; }
+.gc-print__ticket dt { flex: 0 0 82px; color: #6b7280; }
+.gc-print__ticket dd { margin: 0; font-weight: 600; }
+.gc-print__seat { font-size: 18px; }
+.gc-print__seat small { font-size: 12px; font-weight: 400; }
+.gc-print__qr {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+}
+.gc-print__qr code { font-size: 11px; word-break: break-all; text-align: center; }
+.gc-print__ticket footer {
+    margin-top: 12px;
+    padding-top: 8px;
+    border-top: 1px solid #e5e7eb;
+    font-size: 11px;
+    color: #6b7280;
+}
+
+@media print {
+    body { padding: 0; background: #fff; }
+    .gc-print__bar { display: none; }
+    .gc-print__ticket { margin: 0 auto 12px; border-color: #000; }
+}
