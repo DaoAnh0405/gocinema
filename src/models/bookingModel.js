@@ -129,7 +129,7 @@ async function releaseSeatsByOrder(conn, orderId) {
        JOIN tickets t ON t.showtime_id = ss.showtime_id AND t.seat_id = ss.seat_id
        JOIN orders o ON o.order_id = t.order_id
         SET ss.status = 1, ss.held_until = NULL, ss.held_by = NULL
-      WHERE t.order_id = ? AND ss.status = 0 AND (ss.held_by IS NULL OR ss.held_by = o.customer_id)`,
+      WHERE t.order_id = ? AND ss.status = 0 AND (ss.held_by IS NULL OR ss.held_by = COALESCE(o.customer_id, o.staff_id))`,
     [orderId],
   );
 }
