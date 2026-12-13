@@ -18,9 +18,19 @@ async function lockShowtime(conn, showtimeId, cinemaId) {
 }
 
 async function layout(roomId) {
-  const rows = await query('SELECT couple_pairs FROM room_layouts WHERE room_id = ?', [roomId]);
+  const rows = await query('SELECT column_count, couple_pairs FROM room_layouts WHERE room_id = ?', [roomId]);
   const value = rows[0]?.couple_pairs;
-  return typeof value === 'string' ? JSON.parse(value) : value || [];
+  return {
+    columns: rows[0]?.column_count || 0,
+    pairs: typeof value === 'string' ? JSON.parse(value) : value || [],
+  };
 }
 
-module.exports = { lockShift, lockShowtime, layout };
+async function findPending(staffId, conn) {
+  const sql = `SELECT order_code FROM orders
+    WHERE staff_id = ? AND channel = 'COUNTER' AND status = 'PENDING' LIMIT 1`;
+  const rows = conn ? (await conn.query(sql, [staffId]))[0] : await query(sql, [staffId]);
+  return rows[0] || null;
+}
+
+module.exports = { lockShift, lockShowtime, layout, findPending };
