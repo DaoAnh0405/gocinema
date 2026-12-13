@@ -19,6 +19,8 @@ router.use(require('./staffShiftRoutes'));
 router.use(require('./staffCounterRoutes'));
 //checkin
 router.use(require('./staffCheckinRoutes'));
+//tickets
+router.use(require('./staffTicketRoutes'));
 //showtimes
 router.use(require('./staffShowtimeRoutes'));
 
