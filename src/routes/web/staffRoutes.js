@@ -19,5 +19,7 @@ router.use(require('./staffShiftRoutes'));
 router.use(require('./staffCounterRoutes'));
 //checkin
 router.use(require('./staffCheckinRoutes'));
+//showtimes
+router.use(require('./staffShowtimeRoutes'));
 
 module.exports = router;
