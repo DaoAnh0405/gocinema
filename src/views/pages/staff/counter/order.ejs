@@ -1,0 +1,23 @@
+<div class="counter counter-receipt">
+  <section class="counter-panel">
+    <h2>Đơn <%= fmt.orderCode(order.order_code) %></h2>
+    <p class="counter-muted"><%= fmt.dateTime(order.created_at) %> ·
+      <%= { PAID: 'Đã thanh toán', PENDING: 'Chờ thanh toán', CANCELLED: 'Đã hủy', EXPIRED: 'Hết hạn' }[order.status] %></p>
+    <% if (tickets[0]) { %><h3><%= tickets[0].title %></h3>
+      <p class="counter-muted"><%= tickets[0].room_name %> · <%= fmt.dateTime(tickets[0].start_time) %></p><% } %>
+    <% tickets.forEach(t => { %><div class="counter-line"><span>Ghế <%= t.seat_row %><%= t.seat_number %> (<%= t.seat_type_name %>)</span><span><%= fmt.money(t.ticket_price) %></span></div><% }) %>
+    <% foods.forEach(f => { %><div class="counter-line"><span><%= f.quantity %> × <%= f.food_name %></span><span><%= fmt.money(f.quantity * f.unit_price) %></span></div><% }) %>
+    <div class="counter-total"><strong>Tổng cộng</strong><strong><%= fmt.money(order.total_amount) %></strong></div>
+    <% if (payment) { %><p class="counter-muted">Thanh toán: <%= payment.payment_method === 'CASH' ? 'Tiền mặt' : payment.payment_method === 'CARD' ? 'Thẻ' : 'Chuyển khoản' %></p><% } %>
+    <% if (order.status === 'PAID') { %>
+      <a class="counter-pay" href="/staff/counter/orders/<%= order.order_code %>/print" target="_blank"><i class="bi bi-printer"></i> In vé</a>
+    <% } else if (order.status === 'PENDING') { %>
+      <% if (!payment) { %><a class="counter-pay" href="/staff/counter/orders/<%= order.order_code %>/sepay">Tiếp tục thanh toán SePay</a><% } %>
+      <form method="post" action="/staff/counter/orders/<%= order.order_code %>/cancel">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button class="btn btn-outline-secondary w-100 mt-2">Hủy đơn</button>
+      </form>
+    <% } %>
+    <a class="btn btn-link w-100 mt-2" href="/staff/counter">Bán đơn mới</a>
+  </section>
+</div>
