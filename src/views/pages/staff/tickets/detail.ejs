@@ -1,0 +1,97 @@
+<%
+  const hm = (value) => new Date(value).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Ho_Chi_Minh' });
+  const printUrl = '/staff/tickets/' + order.order_code + '/print';
+  const ticketTotal = tickets.filter((t) => t.status !== -1).reduce((sum, t) => sum + Number(t.ticket_price), 0);
+%>
+<section class="gc-tickets" aria-label="Chi tiết đơn">
+  <a class="gc-tickets__back" href="/staff/tickets"><i class="bi bi-arrow-left" aria-hidden="true"></i> Quay lại tra cứu</a>
+
+  <div class="gc-card">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+      <div>
+        <h2 class="h5 mb-1">Đơn <%= fmt.orderCode(order.order_code) %></h2>
+        <span class="gc-tickets__sub"><%= order.channelLabel %> · đặt lúc <%= fmt.dateTime(order.created_at) %></span>
+      </div>
+      <span class="gc-tickets__badge gc-tickets__badge--<%= order.status.toLowerCase() %>"><%= order.statusLabel %></span>
+    </div>
+
+    <dl class="gc-tickets__facts">
+      <div><dt>Khách</dt><dd><%= order.customerLabel %></dd></div>
+      <% if (order.customer_phone) { %><div><dt>Điện thoại</dt><dd><%= order.customer_phone %></dd></div><% } %>
+      <% if (order.customer_email) { %><div><dt>Email</dt><dd><%= order.customer_email %></dd></div><% } %>
+      <% if (order.staff_name) { %><div><dt>Nhân viên bán</dt><dd><%= order.staff_name %></dd></div><% } %>
+      <% if (order.promo_code) { %><div><dt>Mã khuyến mãi</dt><dd><%= order.promo_code %></dd></div><% } %>
+      <% if (order.cancel_reason) { %><div><dt>Lý do hủy</dt><dd><%= order.cancel_reason %></dd></div><% } %>
+    </dl>
+
+    <div class="mt-3 d-flex flex-wrap align-items-center gap-2">
+      <% if (canReprint) { %>
+        <a class="btn btn-accent" href="<%= printUrl %>" target="_blank" rel="noopener"><i class="bi bi-printer" aria-hidden="true"></i> In lại vé</a>
+      <% } else { %>
+        <button class="btn btn-accent" type="button" disabled><i class="bi bi-printer" aria-hidden="true"></i> In lại vé</button>
+        <span class="gc-tickets__sub">Không có vé nào in lại được (cần đơn đã thanh toán và vé còn hiệu lực).</span>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="gc-card mt-3">
+    <h2 class="h5 mb-3">Vé</h2>
+    <div class="gc-tickets__scroll">
+      <table class="table gc-tickets__table">
+        <caption class="visually-hidden">Các vé trong đơn</caption>
+        <thead>
+          <tr><th scope="col">Ghế</th><th scope="col">Phim · suất chiếu</th><th scope="col">Giá</th><th scope="col">Trạng thái</th><th scope="col"><span class="visually-hidden">In</span></th></tr>
+        </thead>
+        <tbody>
+          <% tickets.forEach((t) => { %>
+            <tr>
+              <td class="text-nowrap"><strong><%= t.seatLabel %></strong><span class="gc-tickets__sub"><%= t.seat_type_name %></span></td>
+              <td><%= t.title %><span class="gc-tickets__sub"><%= t.cinema_name %> · <%= t.room_name %> · <%= hm(t.start_time) %>, <%= fmt.date(t.start_time) %> · <%= t.screen_format %></span>
+                <span class="gc-tickets__sub gc-tickets__code"><%= t.qr_code %></span></td>
+              <td class="text-nowrap"><%= fmt.money(t.ticket_price) %></td>
+              <td>
+                <span class="gc-tickets__badge gc-tickets__badge--<%= t.label.tone %>"><%= t.label.text %></span>
+                <% if (t.checked_in_at) { %><span class="gc-tickets__sub">Soát lúc <%= fmt.dateTime(t.checked_in_at) %></span><% } %>
+              </td>
+              <td class="text-end">
+                <% if (t.printable) { %><a class="btn btn-sm btn-outline-secondary text-nowrap" href="<%= printUrl %>?ticket=<%= t.ticket_id %>" target="_blank" rel="noopener">In vé này</a><% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <% if (foods.length) { %>
+    <div class="gc-card mt-3">
+      <h2 class="h5 mb-3">Bắp nước</h2>
+      <% foods.forEach((f) => { %>
+        <div class="gc-tickets__line"><span><%= f.quantity %>× <%= f.food_name %></span><span><%= fmt.money(f.lineTotal) %></span></div>
+      <% }) %>
+    </div>
+  <% } %>
+
+  <div class="gc-card mt-3">
+    <h2 class="h5 mb-3">Thanh toán</h2>
+    <div class="gc-tickets__line"><span>Tiền vé</span><span><%= fmt.money(ticketTotal) %></span></div>
+    <div class="gc-tickets__line"><span>Tạm tính</span><span><%= fmt.money(order.subtotal) %></span></div>
+    <% if (Number(order.discount_amount) > 0) { %><div class="gc-tickets__line"><span>Giảm giá</span><span>−<%= fmt.money(order.discount_amount) %></span></div><% } %>
+    <div class="gc-tickets__line gc-tickets__total"><span>Tổng cộng</span><span><%= fmt.money(order.total_amount) %></span></div>
+    <% if (payments.length) { %>
+      <div class="gc-tickets__scroll mt-3">
+        <table class="table gc-tickets__table">
+          <caption class="visually-hidden">Các khoản thanh toán</caption>
+          <thead><tr><th scope="col">Phương thức</th><th scope="col">Số tiền</th><th scope="col">Mã giao dịch</th><th scope="col">Thời gian</th><th scope="col">Kết quả</th></tr></thead>
+          <tbody>
+            <% payments.forEach((p) => { %>
+              <tr><td><%= p.methodLabel %></td><td class="text-nowrap"><%= fmt.money(p.amount) %></td><td><%= p.transaction_ref || '—' %></td><td class="text-nowrap"><%= fmt.dateTime(p.paid_at) %></td><td><%= p.statusLabel %></td></tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <p class="gc-tickets__sub mt-2 mb-0">Chưa có khoản thanh toán nào.</p>
+    <% } %>
+  </div>
+</section>

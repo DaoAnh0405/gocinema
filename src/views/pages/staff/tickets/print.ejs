@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title><%= title %> · GoCinema</title>
+  <link rel="icon" type="image/png" href="/images/favicon.png">
+  <link rel="stylesheet" href="/css/ticketPrint.css">
+</head>
+<body>
+  <%
+    const hm = (value) => new Date(value).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Asia/Ho_Chi_Minh' });
+  %>
+  <div class="gc-print__bar">
+    <span><%= tickets.length %> vé · đơn <%= fmt.orderCode(order.order_code) %></span>
+    <span>
+      <button type="button" data-print>In</button>
+      <button type="button" data-close>Đóng</button>
+    </span>
+  </div>
+
+  <% tickets.forEach((t) => { %>
+    <article class="gc-print__ticket">
+      <header>
+        <strong class="gc-print__brand">GoCinema</strong>
+        <span><%= t.cinema_name %></span>
+      </header>
+      <h1><%= t.title %></h1>
+      <dl>
+        <div><dt>Suất chiếu</dt><dd><%= hm(t.start_time) %> · <%= fmt.date(t.start_time) %></dd></div>
+        <div><dt>Phòng</dt><dd><%= t.room_name %> · <%= t.screen_format %><% if (t.language) { %> · <%= t.language %><% } %></dd></div>
+        <div><dt>Ghế</dt><dd class="gc-print__seat"><%= t.seatLabel %> <small>(<%= t.seat_type_name %>)</small></dd></div>
+        <div><dt>Giá vé</dt><dd><%= fmt.money(t.ticket_price) %></dd></div>
+        <div><dt>Mã đơn</dt><dd><%= fmt.orderCode(order.order_code) %></dd></div>
+      </dl>
+      <div class="gc-print__qr">
+        <img src="<%= t.qrDataUrl %>" width="160" height="160" alt="Mã QR của vé <%= t.seatLabel %>">
+        <code><%= t.qr_code %></code>
+      </div>
+      <% if (t.address) { %><footer><%= t.address %> · Vé in lại, mỗi mã QR chỉ soát được một lần.</footer><% } %>
+    </article>
+  <% }) %>
+
+  <script src="/js/ticketPrint.js"></script>
+</body>
+</html>

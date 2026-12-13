@@ -1,0 +1,45 @@
+<section class="gc-tickets" aria-label="Xử lý vé">
+  <div class="gc-card">
+    <h2 class="h5 mb-3">Tra cứu vé</h2>
+    <form method="get" action="/staff/tickets" role="search">
+      <label class="form-label" for="ticket-q">Mã vé, mã đơn, số điện thoại hoặc email</label>
+      <div class="d-flex gap-2">
+        <input class="form-control <%= errors.length ? 'is-invalid' : '' %>" id="ticket-q" name="q" maxlength="100" required autofocus autocomplete="off" spellcheck="false" placeholder="VD: QR-GC260612..., GC26 0612 4839 2173, 0912345678" value="<%= q %>" <%= errors.length ? 'aria-describedby=error-ticket-q' : '' %>>
+        <button class="btn btn-accent text-nowrap" type="submit"><i class="bi bi-search" aria-hidden="true"></i> Tìm</button>
+      </div>
+      <% if (errors.length) { %><p class="gc-tickets__field-error" id="error-ticket-q" role="alert"><%= errors[0] %></p><% } %>
+      <p class="gc-tickets__hint">Chỉ tìm được đơn thuộc rạp của bạn. Tìm đúng một đơn sẽ mở thẳng chi tiết.</p>
+    </form>
+  </div>
+
+  <% if (searched && !errors.length) { %>
+    <div class="gc-card mt-3">
+      <h2 class="h5 mb-3">Kết quả</h2>
+      <% if (!orders.length) { %>
+        <div class="gc-tickets__empty"><i class="bi bi-search" aria-hidden="true"></i><p>Không tìm thấy đơn nào khớp với “<%= q %>”.</p></div>
+      <% } else { %>
+        <div class="gc-tickets__scroll">
+          <table class="table gc-tickets__table">
+            <caption class="visually-hidden">Các đơn khớp với từ khóa</caption>
+            <thead>
+              <tr><th scope="col">Mã đơn</th><th scope="col">Khách</th><th scope="col">Phim</th><th scope="col">Vé</th><th scope="col">Tổng tiền</th><th scope="col">Trạng thái</th><th scope="col"><span class="visually-hidden">Xem</span></th></tr>
+            </thead>
+            <tbody>
+              <% orders.forEach((o) => { %>
+                <tr>
+                  <td class="text-nowrap"><strong><%= fmt.orderCode(o.order_code) %></strong><span class="gc-tickets__sub"><%= fmt.dateTime(o.created_at) %></span></td>
+                  <td><%= o.customerLabel %><% if (o.customer_phone) { %><span class="gc-tickets__sub"><%= o.customer_phone %></span><% } %></td>
+                  <td><%= o.titles %></td>
+                  <td><%= o.ticket_count %></td>
+                  <td class="text-nowrap"><%= fmt.money(o.total_amount) %></td>
+                  <td><span class="gc-tickets__badge gc-tickets__badge--<%= o.status.toLowerCase() %>"><%= statusLabels[o.status] || o.status %></span></td>
+                  <td class="text-end"><a class="btn btn-sm btn-outline-secondary text-nowrap" href="/staff/tickets/<%= o.order_code %>">Xem chi tiết</a></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+  <% } %>
+</section>
