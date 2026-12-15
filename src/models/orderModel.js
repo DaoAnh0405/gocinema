@@ -14,16 +14,16 @@ function newOrderCode() {
 
 // order_code là UNIQUE nếu trùng thì sinh mã khác và thử lại, lỗi trùng chỉ làm hỏng
 // câu INSERT đó chứ không hủy transaction, nên thử lại ngay trong cùng transaction được
-async function insertOrder(conn, { customerId, quote }) {
+async function insertOrder(conn, { customerId, quote, staffId = null, shiftId = null, channel = 'ONLINE' }) {
   for (let attempt = 0; ; attempt += 1) {
     const orderCode = newOrderCode();
     try {
       const [res] = await conn.query(
         `INSERT INTO orders (order_code, cinema_id, customer_id, channel, promotion_id,
-                             subtotal, discount_amount, total_amount, status)
-         VALUES (?, ?, ?, 'ONLINE', ?, ?, ?, ?, 'PENDING')`,
-        [orderCode, quote.showtime.cinema_id, customerId, quote.promo ? quote.promo.promotionId : null,
-          quote.subtotal, quote.discount, quote.total],
+                             subtotal, discount_amount, total_amount, status, staff_id, shift_id)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'PENDING', ?, ?)`,
+        [orderCode, quote.showtime.cinema_id, customerId, channel, quote.promo ? quote.promo.promotionId : null,
+          quote.subtotal, quote.discount, quote.total, staffId, shiftId],
       );
       return { orderId: res.insertId, orderCode };
     } catch (err) {
@@ -33,8 +33,9 @@ async function insertOrder(conn, { customerId, quote }) {
 }
 
 // tạo đơn pending cùng vé và đồ ăn
-async function createPending(conn, { customerId, quote }) {
-  const { orderId, orderCode } = await insertOrder(conn, { customerId, quote });
+async function createPending(conn, data) {
+  const { quote } = data;
+  const { orderId, orderCode } = await insertOrder(conn, data);
 
   const rand = () => crypto.randomBytes(6).toString('hex').toUpperCase();
   const tickets = quote.seats.map((s) => [

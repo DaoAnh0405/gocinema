@@ -18,11 +18,11 @@ function sign(fields, secretKey) {
 }
 
 // các trường của form gửi sang sepay (thứ tự chèn phải giữ nguyên, signature đứng cuối)
-function buildCheckout({ orderCode, amount }) {
+function buildCheckout({ orderCode, amount, returnBase }) {
   const c = cfg();
   if (!c.merchantId || !c.secretKey) throw new Error('Chưa cấu hình SEPAY_MERCHANT_ID / SEPAY_SECRET_KEY');
 
-  const base = `${c.returnBase}/${encodeURIComponent(orderCode)}`;
+  const base = `${returnBase || c.returnBase}/${encodeURIComponent(orderCode)}`;
   const fields = {
     order_amount: String(Math.round(amount)),
     merchant: c.merchantId,

@@ -6,7 +6,6 @@ const bookingModel = require('../models/bookingModel');
 const showtimeModel = require('../models/showtimeModel');
 const foodModel = require('../models/foodModel');
 const pricingService = require('./pricingService');
-const pairCoupleSeats = require('../../public/js/seatPairs');
 const { positiveId } = require('../validators/counterValidator');
 
 async function scopedShowtime(rawId, cinemaId) {
@@ -18,28 +17,28 @@ async function scopedShowtime(rawId, cinemaId) {
 
 // Giữ nguyên ranh giới ghế đôi đã cấu hình trong sơ đồ phòng.
 async function seatData(showtime, staffId) {
-  const [rows, prices, storedPairs] = await Promise.all([
+  const [rows, prices, stored] = await Promise.all([
     bookingModel.getSeatRows(showtime.showtime_id),
-    pricingService.getPriceMap(showtime.start_time, showtime.screen_format), model.layout(showtime.room_id),
+    pricingService.getPriceMap(showtime.start_time, showtime.screen_format),
+    model.layout(showtime.room_id),
   ]);
-  const rowNumber = (label) => [...label].reduce((n, letter) => n * 26 + letter.charCodeAt(0) - 64, 0) - 1;
-  const cells = [];
-  for (const seat of rows) {
-    const row = rowNumber(seat.seat_row);
-    while (cells.length <= row) cells.push([]);
-    cells[row][seat.seat_number - 1] = seat.seat_type_id;
-  }
-  const couple = rows.find((seat) => seat.seat_type_name === 'Couple');
-  const pairs = pairCoupleSeats(cells, couple?.seat_type_id, storedPairs);
-  const positions = new Map(rows.map((seat) => [`${rowNumber(seat.seat_row)}:${seat.seat_number - 1}`, seat.seat_id]));
+  const rowNumber = (label) => [...label].reduce((n, c) => n * 26 + c.charCodeAt(0) - 64, 0) - 1;
+  const positions = new Map(rows.map((s) => [`${rowNumber(s.seat_row)}:${s.seat_number - 1}`, s]));
+  
+  const pairs = stored.pairs
+    .map(([row, col]) => [positions.get(`${row}:${col}`), positions.get(`${row}:${col + 1}`)])
+    .filter((pair) => pair.every((s) => s?.seat_type_name === 'Couple'))
+    .map((pair) => pair.map((s) => s.seat_id));
+
   return {
-    seats: rows.map((seat) => ({ id: seat.seat_id, row: seat.seat_row, number: seat.seat_number,
-      label: `${seat.seat_row}${seat.seat_number}`, type: seat.seat_type_name,
-      price: prices.get(seat.seat_type_id) ?? null,
-      state: seat.status === -1 ? 'sold' : seat.is_held ? (seat.held_by === staffId ? 'mine' : 'held') : 'available',
-      secondsLeft: seat.seconds_left,
+    columns: Math.max(stored.columns, ...rows.map((s) => s.seat_number)),
+    pairs,
+    seats: rows.map((s) => ({ id: s.seat_id, row: s.seat_row, number: s.seat_number,
+      label: `${s.seat_row}${s.seat_number}`, type: s.seat_type_name,
+      price: prices.get(s.seat_type_id) ?? null,
+      state: s.status === -1 ? 'sold' : s.is_held ? (s.held_by === staffId ? 'mine' : 'held') : 'available',
+      secondsLeft: s.seconds_left,
     })),
-    pairs: pairs.map(([row, col]) => [positions.get(`${row}:${col}`), positions.get(`${row}:${col + 1}`)]),
   };
 }
 
@@ -69,6 +68,7 @@ async function hold(staffId, showtimeId, ids) {
   await withTransaction(async (conn) => {
     const shift = await model.lockShift(conn, staffId);
     if (!shift) throw new AppError('Ca đã đóng hoặc rạp trực ca không còn hoạt động.', 409);
+    if (await model.findPending(staffId, conn)) throw new AppError('Đang có đơn chờ thanh toán. Hãy hoàn tất hoặc hủy đơn đó.', 409);
     if (!await model.lockShowtime(conn, showtimeId, shift.cinema_id)) throw new AppError('Suất chiếu không còn mở bán tại rạp trực ca.', 409);
     const showtime = await scopedShowtime(showtimeId, shift.cinema_id);
     const data = await seatData(showtime, staffId);
@@ -89,4 +89,4 @@ async function hold(staffId, showtimeId, ids) {
 }
 
 
-module.exports = { scopedShowtime, seatData, page, hold };
+module.exports = { scopedShowtime, seatData, page, hold, assertPairs };

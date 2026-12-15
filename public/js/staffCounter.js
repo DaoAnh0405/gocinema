@@ -1,116 +1,177 @@
 (() => {
   const root = document.querySelector('[data-counter]');
   if (!root) return;
+  const $ = (s) => root.querySelector(s);
+  const $$ = (s) => [...root.querySelectorAll(s)];
   const showtimeId = Number(root.dataset.showtime);
   const csrf = document.querySelector('meta[name="csrf-token"]').content;
-  const error = root.querySelector('[data-error]');
-  const buttons = [...root.querySelectorAll('[data-seat]')];
-  const foodRows = [...root.querySelectorAll('[data-food]')];
-  const pairs = JSON.parse(root.querySelector('[data-pairs]')?.dataset.pairs || '[]');
+  const seatButtons = $$('[data-seat]');
+  const foodRows = $$('[data-food]');
+  const idsOf = (button) => button.dataset.seat.split(',').map(Number);
+  const received = $('[data-received]');
   let busy = false;
   let validUntil = 0;
   let total = 0;
-  function message(text) { error.textContent = text; error.hidden = !text; }
+
+  const money = (v) => `${new Intl.NumberFormat('vi-VN').format(v)} đ`;
+  const message = (text) => { $('[data-error]').textContent = text; $('[data-error]').hidden = !text; };
+  const selected = () => seatButtons.filter((b) => b.dataset.state === 'mine');
+  const qty = (row) => Number(row.querySelector('output').value);
+  const method = () => $('[name="method"]:checked').value;
+
   async function request(url, body) {
-    const response = await fetch(url, { method:body === undefined ? 'GET' : 'POST',
-      headers:{'Content-Type':'application/json','X-CSRF-Token':csrf}, body:body === undefined ? undefined : JSON.stringify(body) });
-    const data = await response.json().catch(() => ({message:'Phiên làm việc đã thay đổi. Vui lòng tải lại trang.'}));
-    if (!response.ok || !data.success) throw new Error(data.message || 'Không thể xử lý yêu cầu.');
+    const res = await fetch(url, { method: body ? 'POST' : 'GET',
+      headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
+      body: body && JSON.stringify(body) });
+    const data = await res.json().catch(() => ({ message: 'Phiên đã thay đổi. Vui lòng tải lại trang.' }));
+    if (!res.ok || !data.success) throw new Error(data.message || 'Không thể xử lý yêu cầu.');
     return data;
   }
-  const selected = () => buttons.filter(button => button.dataset.state === 'mine');
-  const foods = () => foodRows.filter(row => Number(row.querySelector('output').value) > 0)
-    .map(row => ({id:Number(row.dataset.food),quantity:Number(row.querySelector('output').value),name:row.dataset.name,price:Number(row.dataset.price)}));
-  function summarize() {
-    const lines = root.querySelector('[data-lines]');
-    lines.replaceChildren(); total = 0;
-    const addLine = (label, amount) => {
-      const line = document.createElement('div'); line.className = 'counter-line';
-      const name = document.createElement('span'); name.textContent = label;
-      const value = document.createElement('span'); value.textContent = money(amount);
-      line.append(name,value); lines.append(line); total += amount;
-    };
-    selected().forEach(button => addLine(`Ghế ${button.dataset.label}`, Number(button.dataset.price)));
-    foods().forEach(food => addLine(`${food.quantity} × ${food.name}`, food.quantity * food.price));
-    if (!lines.children.length) lines.textContent = 'Chưa có ghế và đồ ăn.';
-    root.querySelector('[data-total]').textContent = money(total);
-  }
-  function money(value) { return `${new Intl.NumberFormat('vi-VN').format(value)} đ`; }
-  function applySeats(seats) {
-    let seconds = Infinity;
-    seats.forEach(seat => {
-      const button = buttons.find(item => Number(item.dataset.seat) === seat.id);
-      if (!button) return;
-      button.dataset.state = seat.state; button.dataset.price = seat.price ?? '';
-      button.disabled = ['sold','held'].includes(seat.state) || seat.price === null;
-      button.setAttribute('aria-pressed', String(seat.state === 'mine'));
-      button.textContent = seat.state === 'sold' ? '×' : seat.number;
-      if (seat.state === 'mine') seconds = Math.min(seconds, seat.secondsLeft);
+
+  function addLine(label, amount) {
+    const line = document.createElement('div');
+    line.className = 'counter-line';
+    [label, money(amount)].forEach((text) => {
+      const span = document.createElement('span');
+      span.textContent = text;
+      line.append(span);
     });
-    validUntil = Number.isFinite(seconds) ? Date.now() + seconds * 1000 : 0;
-    summarize();
+    $('[data-lines]').append(line);
+    total += amount;
   }
+
+  function render() {
+    $('[data-lines]').replaceChildren();
+    total = 0;
+    selected().forEach((b) => addLine(`Ghế ${b.dataset.label}`, Number(b.dataset.price)));
+    foodRows.filter(qty).forEach((r) => addLine(`${qty(r)} × ${r.dataset.name}`, qty(r) * r.dataset.price));
+    if (!total) $('[data-lines]').textContent = 'Chưa có ghế và đồ ăn.';
+    $('[data-total]').textContent = money(total);
+    const cash = method() === 'CASH';
+    $('[data-cash]').hidden = !cash;
+    const change = Number(received.value) - total;
+    $('[data-change]').textContent = money(Math.max(0, change));
+    $('[data-pay]').disabled = busy || Boolean(root.dataset.pending) || !selected().length || (cash && change < 0);
+  }
+
+  function applySeats(seats) {
+    const byId = new Map(seats.map((s) => [s.id, s]));
+    seatButtons.forEach((b) => {
+      const group = idsOf(b).map((id) => byId.get(id));
+      if (group.some((s) => !s)) return;
+      const has = (state) => group.some((s) => s.state === state);
+      const state = has('sold') ? 'sold' : has('held') ? 'held'
+        : group.every((s) => s.state === 'mine') ? 'mine' : 'available';
+      const noPrice = group.some((s) => s.price === null);
+      b.dataset.state = state;
+      b.dataset.price = noPrice ? '' : group.reduce((n, s) => n + s.price, 0);
+      b.dataset.seconds = Math.min(...group.map((s) => s.secondsLeft || 0));
+      b.disabled = state === 'sold' || state === 'held' || noPrice;
+      b.textContent = state === 'sold' ? '×' : b.dataset.number;
+    });
+    startTimer();
+    render();
+  }
+
+  function startTimer() {
+    const seconds = selected().map((b) => Number(b.dataset.seconds));
+    validUntil = seconds.length ? Date.now() + Math.min(...seconds) * 1000 : 0;
+  }
+
   async function refresh() {
     if (!showtimeId) return;
     const data = await request(`/staff/counter/showtimes/${showtimeId}/seats`);
     if (!busy) applySeats(data.seats);
   }
-  buttons.forEach(button => button.addEventListener('click', async () => {
+
+  async function run(work) {
     if (busy) return;
-    const id = Number(button.dataset.seat);
-    const group = pairs.find(pair => pair.includes(id)) || [id];
-    if (group.some(member => buttons.find(item => Number(item.dataset.seat) === member)?.disabled)) {
-      return message('Một vị trí trong cặp ghế đã bán, đang giữ hoặc chưa có giá.');
-    }
-    const ids = new Set(selected().map(item => Number(item.dataset.seat)));
-    const remove = ids.has(id); group.forEach(member => remove ? ids.delete(member) : ids.add(member));
-    if (ids.size > 8) return message('Chỉ được chọn tối đa 8 ghế cho một đơn.');
-    busy = true; summarize(); message('');
-    try { applySeats((await request(`/staff/counter/showtimes/${showtimeId}/hold`,{seatIds:[...ids]})).seats); }
-    catch (err) { message(err.message); busy = false; await refresh().catch(() => {}); }
-    finally { busy = false; summarize(); }
-  }));
-  foodRows.forEach(row => row.querySelectorAll('[data-step]').forEach(button => button.addEventListener('click', () => {
-    if (busy) return;
-    const output = row.querySelector('output');
-    output.value = Math.min(10, Math.max(0, Number(output.value) + Number(button.dataset.step)));
-    summarize();
+    busy = true; message(''); render();
+    try { await work(); } catch (err) {
+      message(err.message);
+      busy = false;
+      await refresh().catch(() => {});
+    } finally { busy = false; render(); }
+  }
+
+  const hold = (seatIds) => request(`/staff/counter/showtimes/${showtimeId}/hold`, { seatIds });
+
+  seatButtons.forEach((button) => button.addEventListener('click', () => run(async () => {
+    const ids = new Set(selected().flatMap(idsOf));
+    const remove = button.dataset.state === 'mine';
+    idsOf(button).forEach((id) => (remove ? ids.delete(id) : ids.add(id)));
+    if (ids.size > 8) throw new Error('Chỉ được chọn tối đa 8 ghế.');
+    applySeats((await hold([...ids])).seats);
   })));
-  root.querySelector('[data-movies]').addEventListener('click', async event => {
-    const button = event.target.closest('[data-movie]'); if (!button || busy) return;
-    busy = true; summarize(); message('');
-    try {
+
+  // Giữ số lượng đồ ăn khi đổi suất chiếu
+  const saved = JSON.parse(sessionStorage.getItem('counterFoods') || '{}');
+  foodRows.forEach((row) => {
+    const output = row.querySelector('output');
+    output.value = saved[row.dataset.food] || 0;
+    row.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => {
+      if (busy) return;
+      output.value = Math.min(10, Math.max(0, qty(row) + Number(b.dataset.step)));
+      saved[row.dataset.food] = qty(row);
+      sessionStorage.setItem('counterFoods', JSON.stringify(saved));
+      render();
+    }));
+  });
+
+  $('[data-movies]').addEventListener('click', (event) => {
+    const button = event.target.closest('[data-movie]');
+    if (!button) return;
+    run(async () => {
       const data = await request(`/staff/counter/showtimes?movie=${button.dataset.movie}`);
-      root.querySelectorAll('[data-movie]').forEach(item => item.classList.toggle('active', item === button));
-      const container = root.querySelector('[data-showtimes]'); container.replaceChildren();
-      data.showtimes.forEach(item => {
-        const link = document.createElement('a'); link.className='counter-pill'; link.dataset.showtimeLink='';
-        link.href = `/staff/counter?showtime=${item.showtime_id}`;
-        link.textContent = `${new Intl.DateTimeFormat('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(item.start_time))} · ${item.room_name} · ${item.screen_format}`;
-        container.append(link);
-      });
-      if (!data.showtimes.length) container.textContent = 'Không còn suất chiếu mở bán.';
-    } catch(err) { message(err.message); } finally { busy = false; summarize(); }
+      $$('[data-movie]').forEach((m) => m.classList.toggle('active', m === button));
+      $('[data-showtimes]').replaceChildren(...data.showtimes.map((s) => {
+        const link = document.createElement('a');
+        link.className = 'counter-pill';
+        link.dataset.showtimeLink = '';
+        link.href = `/staff/counter?showtime=${s.showtime_id}`;
+        const when = new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh',
+          day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).format(new Date(s.start_time));
+        link.textContent = `${when} · ${s.room_name} · ${s.screen_format} · còn ${s.available_seats} ghế`;
+        return link;
+      }));
+    });
   });
-  root.querySelector('[data-showtimes]').addEventListener('click', async event => {
-    const link = event.target.closest('[data-showtime-link]'); if (!link) return;
-    event.preventDefault(); if (busy) return;
-    busy = true; summarize();
-    try {
-      if (showtimeId && selected().length) await request(`/staff/counter/showtimes/${showtimeId}/hold`,{seatIds:[]});
+
+  $('[data-showtimes]').addEventListener('click', (event) => {
+    const link = event.target.closest('[data-showtime-link]');
+    if (!link) return;
+    event.preventDefault();
+    run(async () => {
+      if (showtimeId && selected().length && !root.dataset.pending) await hold([]);
       window.location.assign(link.href);
-    } catch(err) { message(err.message); busy = false; summarize(); }
+    });
   });
-  root.querySelector('[data-refresh]').addEventListener('click', () => { if (!busy) refresh().catch(err => message(err.message)); });
-  const initialSeconds = selected().map(button => Number(button.dataset.seconds));
-  if (initialSeconds.length) validUntil = Date.now() + Math.min(...initialSeconds) * 1000;
-  summarize();
+
+  $$('[name="method"]').forEach((i) => i.addEventListener('change', render));
+  received.addEventListener('input', render);
+  $$('[data-quick]').forEach((b) => b.addEventListener('click', () => {
+    received.value = b.dataset.quick === 'exact' ? total : b.dataset.quick;
+    render();
+  }));
+
+  $('[data-pay]').addEventListener('click', () => run(async () => {
+    const data = await request(`/staff/counter/showtimes/${showtimeId}/checkout`, {
+      seatIds: selected().flatMap(idsOf),
+      foods: Object.fromEntries(foodRows.filter(qty).map((r) => [`food_${r.dataset.food}`, qty(r)])),
+      method: method(), received: Number(received.value), total,
+    });
+    sessionStorage.removeItem('counterFoods');
+    window.location.assign(data.redirectUrl);
+  }));
+
+  startTimer();
+  render();
   setInterval(() => {
-    const countdown = root.querySelector('[data-countdown]'); if (!countdown) return;
-    const seconds = Math.max(0, Math.ceil((validUntil - Date.now())/1000));
-    countdown.textContent = seconds ? `Thời gian giữ ghế: ${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}` : 'Chọn ghế để bắt đầu giữ chỗ.';
-    if (validUntil && !seconds && !busy) { validUntil=0; refresh().catch(err=>message(err.message)); }
-    summarize();
-  },1000);
-  setInterval(() => { if (!busy && !document.hidden) refresh().catch(err=>message(err.message)); },15000);
+    const timer = $('[data-countdown]');
+    if (!timer) return;
+    const s = Math.max(0, Math.ceil((validUntil - Date.now()) / 1000));
+    timer.textContent = s ? `Giữ ghế ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : '';
+    if (validUntil && !s && !busy) { validUntil = 0; refresh().catch((e) => message(e.message)); }
+  }, 1000);
+  setInterval(() => { if (!busy && !document.hidden) refresh().catch((e) => message(e.message)); }, 15000);
 })();

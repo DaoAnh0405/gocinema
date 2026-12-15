@@ -4,11 +4,16 @@ const validator = require('../validators/counterValidator');
 const { accountIdOf } = require('../utils/currentAccount');
 const asyncHandler = require('../utils/asyncHandler');
 const AppError = require('../utils/AppError');
+const { METHODS } = require('../services/counterCheckoutService');
+const counterModel = require('../models/counterModel');
 
 const index = asyncHandler(async (req, res) => {
-  const data = await service.page(req.shift, accountIdOf(req), req.query.showtime);
+  const staffId = accountIdOf(req);
+  const [data, pending] = await Promise.all([
+    service.page(req.shift, staffId, req.query.showtime), counterModel.findPending(staffId)]);
   res.render('pages/staff/counter/index', { title: 'Bán vé tại quầy',
-    pageStyles: ['/css/staffCounter.css'], pageScripts: ['/js/staffCounter.js'], ...data });
+    pageStyles: ['/css/staffCounter.css'], pageScripts: ['/js/staffCounter.js'],
+    ...data, pending, methods: METHODS });
 });
 
 // API trong router staff dùng chung phân quyền, ca làm việc và CSRF.
