@@ -67,6 +67,9 @@ app.use(methodOverride('_method'));
 // static file
 app.use(express.static(path.join(__dirname, '../public')));
 
+// health check cho nền tảng deploy / UptimeRobot (không đụng tới DB)
+app.get('/healthz', (_req, res) => res.status(200).type('text/plain').send('ok'));
+
 // session, csrf, view locals
 app.use(sessionMiddleware);
 app.use(refreshSession);

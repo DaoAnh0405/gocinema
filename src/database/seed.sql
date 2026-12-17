@@ -49,7 +49,7 @@ INSERT INTO permissions (permission_name, description) VALUES
   ('VIEW_SHOWTIMES',     'Xem lịch chiếu và tình trạng ghế'),
   ('SELL_TICKETS',       'Bán vé tại quầy'),
   ('CHECKIN_TICKETS',    'Soát vé'),
-  ('HANDLE_TICKETS',     'Xử lý vé (hủy, đổi)'),
+  ('HANDLE_TICKETS',     'Xử lý vé'),
   ('MANAGE_SHIFTS',      'Mở/đóng ca làm việc');
 
 INSERT INTO role_permissions (role_id, permission_id)
@@ -67,23 +67,37 @@ WHERE r.role_name = 'STAFF'
 -- Hash bcrypt của "Demo12345" mk dùng chung cho tất cả tài khoản
 SET @pwd = '$2a$10$HV7seHtLJEtKoeT8gyLoS.cXaNRp2nBeVUDQCp4XwlGQBIvrVkg5a';
 
--- 1 ADMIN + 4 STAFF + 8 CUSTOMER
+-- 1 ADMIN + 18 STAFF + 8 CUSTOMER
 INSERT INTO accounts (email, phone, password, role_id, status, created_at)
 SELECT x.email, x.phone, @pwd, r.role_id, x.status, x.created_at
 FROM (
-  SELECT 'admin@gocinema.vn'    AS email, '0900000001' AS phone, 'ADMIN'    AS role, 1 AS status, '2026-01-01 08:00:00' AS created_at
-  UNION ALL SELECT 'staff1@gocinema.vn', '0900000011', 'STAFF', 1, '2026-01-05 08:00:00'
-  UNION ALL SELECT 'staff2@gocinema.vn', '0900000012', 'STAFF', 1, '2026-01-05 08:00:00'
-  UNION ALL SELECT 'staff3@gocinema.vn', '0900000013', 'STAFF', 1, '2026-01-06 08:00:00'
-  UNION ALL SELECT 'staff4@gocinema.vn', '0900000014', 'STAFF', 0, '2026-01-06 08:00:00'
-  UNION ALL SELECT 'an.nguyen@example.com',    '0912345001', 'CUSTOMER', 1, '2026-02-10 10:15:00'
-  UNION ALL SELECT 'binh.tran@example.com',    '0912345002', 'CUSTOMER', 1, '2026-02-18 14:30:00'
-  UNION ALL SELECT 'chi.le@example.com',       '0912345003', 'CUSTOMER', 1, '2026-03-02 09:45:00'
-  UNION ALL SELECT 'dung.pham@example.com',    '0912345004', 'CUSTOMER', 1, '2026-03-15 19:20:00'
-  UNION ALL SELECT 'em.hoang@example.com',     '0912345005', 'CUSTOMER', 1, '2026-04-01 21:00:00'
-  UNION ALL SELECT 'giang.vu@example.com',     '0912345006', 'CUSTOMER', 1, '2026-05-12 11:11:00'
-  UNION ALL SELECT 'hoa.dang@example.com',     '0912345007', 'CUSTOMER', 1, '2026-06-20 16:40:00'
-  UNION ALL SELECT 'khoa.bui@example.com',     '0912345008', 'CUSTOMER', 0, '2026-07-07 08:05:00'
+  SELECT 'admin@gocinema.vn'    AS email, '0900000001' AS phone, 'ADMIN'    AS role, 1 AS status, '2026-10-01 08:00:00' AS created_at
+  UNION ALL SELECT 'staff1@gocinema.vn', '0900000011', 'STAFF', 1, '2026-10-01 08:00:00'
+  UNION ALL SELECT 'staff2@gocinema.vn', '0900000012', 'STAFF', 1, '2026-10-01 08:00:00'
+  UNION ALL SELECT 'staff3@gocinema.vn', '0900000013', 'STAFF', 1, '2026-10-01 08:00:00'
+  UNION ALL SELECT 'staff4@gocinema.vn', '0900000014', 'STAFF', 0, '2026-10-01 08:00:00'
+  UNION ALL SELECT 'staff5@gocinema.vn', '0900000015', 'STAFF', 1, '2026-10-01 08:00:00'
+  UNION ALL SELECT 'staff6@gocinema.vn', '0900000016', 'STAFF', 1, '2026-10-01 08:00:00'
+  UNION ALL SELECT 'staff7@gocinema.vn', '0900000017', 'STAFF', 1, '2026-10-01 08:00:00'
+  UNION ALL SELECT 'staff8@gocinema.vn', '0900000018', 'STAFF', 1, '2026-10-01 08:00:00'
+  UNION ALL SELECT 'staff9@gocinema.vn', '0900000019', 'STAFF', 1, '2026-10-01 08:00:00'
+  UNION ALL SELECT 'staff10@gocinema.vn', '0900000020', 'STAFF', 1, '2026-10-01 08:00:00'
+  UNION ALL SELECT 'staff11@gocinema.vn', '0900000021', 'STAFF', 1, '2026-10-01 08:00:00'
+  UNION ALL SELECT 'staff12@gocinema.vn', '0900000022', 'STAFF', 1, '2026-10-01 08:00:00'
+  UNION ALL SELECT 'staff13@gocinema.vn', '0900000023', 'STAFF', 1, '2026-10-01 08:00:00'
+  UNION ALL SELECT 'staff14@gocinema.vn', '0900000024', 'STAFF', 1, '2026-10-01 08:00:00'
+  UNION ALL SELECT 'staff15@gocinema.vn', '0900000025', 'STAFF', 1, '2026-10-01 08:00:00'
+  UNION ALL SELECT 'staff16@gocinema.vn', '0900000026', 'STAFF', 1, '2026-10-01 08:00:00'
+  UNION ALL SELECT 'staff17@gocinema.vn', '0900000027', 'STAFF', 1, '2026-10-01 08:00:00'
+  UNION ALL SELECT 'staff18@gocinema.vn', '0900000028', 'STAFF', 1, '2026-10-01 08:00:00'
+  UNION ALL SELECT 'an.nguyen@example.com',    '0912345001', 'CUSTOMER', 1, '2026-10-01 08:00:00'
+  UNION ALL SELECT 'binh.tran@example.com',    '0912345002', 'CUSTOMER', 1, '2026-10-01 08:00:00'
+  UNION ALL SELECT 'chi.le@example.com',       '0912345003', 'CUSTOMER', 1, '2026-10-01 08:00:00'
+  UNION ALL SELECT 'dung.pham@example.com',    '0912345004', 'CUSTOMER', 1, '2026-10-01 08:00:00'
+  UNION ALL SELECT 'em.hoang@example.com',     '0912345005', 'CUSTOMER', 1, '2026-10-01 08:00:00'
+  UNION ALL SELECT 'giang.vu@example.com',     '0912345006', 'CUSTOMER', 1, '2026-10-01 08:00:00'
+  UNION ALL SELECT 'hoa.dang@example.com',     '0912345007', 'CUSTOMER', 1, '2026-10-01 08:00:00'
+  UNION ALL SELECT 'khoa.bui@example.com',     '0912345008', 'CUSTOMER', 0, '2026-10-01 08:00:00'
 ) x
 JOIN roles r ON r.role_name = x.role;
 
@@ -112,63 +126,63 @@ VALUES
 -- ĐANG CHIẾU
 ('Khi Thần Chết Đổ Chuông',
  'Câu chuyện đầy kịch tính về lằn ranh sinh tử và những bí ẩn đằng sau tiếng chuông định mệnh.',
- 110, '2026-01-01', NULL, 'Jay Sukmo',
+ 110, '2026-11-06', NULL, 'Jay Sukmo',
  'Bhisma Mulia, Ratu Sofya, Givina',
  '/images/posters/khi-than-chet-do-chuong.jpg', 'https://www.youtube.com/watch?v=eJZOJVGaXKQ', 'T18', 'NOW_SHOWING'),
 -- https://www.youtube.com/watch?v=eJZOJVGaXKQ
 
 ('Thiên Đường Tăm Tối',
  'Hành trình khám phá những góc khuất tâm lý và bí mật đen tối tại một nơi tưởng chừng như yên bình.',
- 115, '2026-01-01', NULL, 'Yeon Sang-ho',
+ 115, '2026-11-06', NULL, 'Yeon Sang-ho',
  'Kim Hyun-joo, Bae Hyun-sung, Lee Hyun-kyun, Kim Jong-tae, Koo Kyo-hwan',
  '/images/posters/thien-duong-tam-toi.jpg', 'https://www.youtube.com/watch?v=drOYCp_2Vtw', 'T18', 'NOW_SHOWING'),
 -- https://www.youtube.com/watch?v=drOYCp_2Vtw
 
 ('Chàng Mèo Mang Mũ',
  'Bộ phim hoạt hình/phiêu lưu thú vị về chú mèo kỳ lạ mang theo những bất ngờ và tiếng cười.',
- 95, '2026-01-01', NULL, 'Alessandro Carloni, Erica Rivinoja',
+ 95, '2026-11-06', NULL, 'Alessandro Carloni, Erica Rivinoja',
  'Bill Hader, Xochitl Gomez, Matt Berry, Quinta Brunson, Bowen Yang',
  '/images/posters/chang-meo-mang-mu.jpg', 'https://www.youtube.com/watch?v=eCs0qclCDKA', 'P', 'NOW_SHOWING'),
 -- https://www.youtube.com/watch?v=eCs0qclCDKA
 
 ('Trại Buôn Người',
  'Phút giây nghẹt thở lật tẩy đường dây tội phạm xuyên quốc gia và cuộc chiến sinh tồn.',
- 120, '2026-01-01', NULL, 'Toni Dương Bảo Anh',
+ 135, '2026-09-25', NULL, 'Toni Dương Bảo Anh',
  'Steven Nguyễn, Trầm Minh Hoàng, Quách Ngọc Ngoan, Huỳnh Minh Kiên, Tùng Mint, Võ Đình Hiếu',
  '/images/posters/trai-buon-nguoi.jpg', 'https://www.youtube.com/watch?v=8SF-MgysvBU', 'T18', 'NOW_SHOWING'),
 -- https://www.youtube.com/watch?v=8SF-MgysvBU
 
 ('Clayface',
  'Tác phẩm xoay quanh nhân vật phản diện mang khả năng biến hóa khôn lường trong thế giới siêu anh hùng.',
- 125, '2026-01-01', NULL, 'James Watkins',
+ 125, '2026-10-31', NULL, 'James Watkins',
  'Tom Rhys Harries, Naomi Ackie, David Dencik, Max Minghella, Eddie Marsan',
  '/images/posters/clayface.jpg', 'https://www.youtube.com/watch?v=KCR-rz0YfD4', 'T16', 'NOW_SHOWING'),
 -- https://www.youtube.com/watch?v=KCR-rz0YfD4
 
 ('Chị Chị Em Em 3',
  'Phần tiếp theo của series phim điện ảnh tâm lý, giật gân xoay quanh những mưu mô tình cảm đầy rẫy bất ngờ.',
- 105, '2026-01-01', NULL, 'Nguyễn Hữu Hoàng',
+ 105, '2026-10-30', NULL, 'Nguyễn Hữu Hoàng',
  'Ninh Dương Lan Ngọc, Nguyễn Cao Kỳ Duyên, Steven Nguyễn, Chi Pu, Trần Quốc Anh, Lê Khanh',
  '/images/posters/chi-chi-em-em-3.jpg', 'https://www.youtube.com/watch?v=lM4mrAELuz0', 'T18', 'NOW_SHOWING'),
 -- https://www.youtube.com/watch?v=lM4mrAELuz0
 
 ('Ramayana : Khởi Nguồn Một Huyền Thoại',
  'Sử thi hoành tráng tái hiện câu chuyện truyền thuyết kinh điển đầy màu sắc và cảm xúc.',
- 170, '2026-01-01', NULL, 'Nitesh Tiwari',
+ 170, '2026-11-06', NULL, 'Nitesh Tiwari',
  'Ranbir Kapoor, Sai Pallavi, Yash, Sunny Deol, Ravie Dubey',
  '/images/posters/ramayana.jpg', 'https://www.youtube.com/watch?v=6BDX2p1aNlE', 'P', 'NOW_SHOWING'),
 -- https://www.youtube.com/watch?v=6BDX2p1aNlE
 
 ('Bò Sữa Bay',
  'Bộ phim hoạt hình giải trí nhẹ nhàng với các nhân vật đáng yêu và chuyến phiêu lưu kỳ thú.',
- 90, '2026-01-01', NULL, 'Nguyễn Phạm Thành Đạt',
+ 90, '2026-11-06', NULL, 'Nguyễn Phạm Thành Đạt',
  'Nguyễn Hùng, Võ Điền Gia Huy, Ngọc Xuân, Tiểu Vy, Lãnh Thanh, Huy Tít',
  '/images/posters/bo-sua-bay.jpg', 'https://www.youtube.com/watch?v=kKhAo3l2Bb4', 'P', 'NOW_SHOWING'),
 -- https://www.youtube.com/watch?v=kKhAo3l2Bb4
 
 ('Godzilla Minus Zero',
  'Cuộc đối đầu kinh hoàng khi quái vật huyền thoại trỗi dậy tàn phá, đẩy nhân loại vào bờ vực tuyệt vọng.',
- 125, '2026-01-01', NULL, 'Takashi Yamazaki',
+ 125, '2026-11-06', NULL, 'Takashi Yamazaki',
  'Ryunosuke Kamiki, Minami Hamabe, Masami Nagasawa, Jun Kunimura',
  '/images/posters/godzilla-minus-zero.jpg', 'https://www.youtube.com/watch?v=TfkCKKW3iB8', 'T13', 'NOW_SHOWING'),
 -- https://www.youtube.com/watch?v=TfkCKKW3iB8
@@ -188,13 +202,6 @@ VALUES
  '/images/posters/dune-3.jpg', 'https://www.youtube.com/watch?v=of4DM5WWv4M', 'T13', 'COMING_SOON'),
 -- https://www.youtube.com/watch?v=of4DM5WWv4M
 
-('Nhất Quỷ Nhì Ma',
- 'Tại một ngôi trường bị bao phủ bởi những lời đồn tâm linh, những hiện tượng kỳ bí liên tiếp xảy ra và dần hé lộ các bí mật đáng sợ.',
- 120, '2027-01-15', NULL, 'Đang cập nhật',
- 'Đang cập nhật',
- '/images/posters/nhat-quy-nhi-ma.jpg', 'https://www.youtube.com/watch?v=8untGwjhtYQ', 'T16', 'COMING_SOON'),
--- https://www.youtube.com/watch?v=8untGwjhtYQ
-
 ('The Angry Birds Movie 3',
  'Red, Chuck, Bomb và những người bạn trở lại trong chuyến phiêu lưu mới với nhiều tình huống hài hước và bất ngờ.',
  95, '2027-01-01', NULL, 'John Rice',
@@ -206,34 +213,38 @@ VALUES
  'Ông Già Noel trở lại trong cuộc phiêu lưu Giáng Sinh đầy hài hước và kịch tính khi phải đối mặt với những mối đe dọa mới.',
  110, '2026-12-04', NULL, 'Tommy Wirkola',
  'David Harbour, Kristen Bell, Jared Harris, Daniela Melchior, Joe Pantoliano, Andrew Bachelor',
- '/images/posters/dem-hung-tan-2.jpg', 'https://www.youtube.com/watch?v=B4I29C3ddu4', 'T18', 'COMING_SOON'),
+ '/images/posters/dem-hung-tan-2.jpg', 'https://www.youtube.com/watch?v=B4I29C3ddu4', 'T18', 'NOW_SHOWING'),
 -- https://www.youtube.com/watch?v=B4I29C3ddu4
 
 ('Trại Giam Hạnh Phúc',
  'Câu chuyện về một người thầy hiền lành bị đưa vào tù và hành trình cảm hóa những con người nơi song sắt bằng lòng tốt.',
  127, '2026-11-20', NULL, 'Nguyễn Nhật Trung',
  'Ma Ran Đô, Tuấn Trần, Khuyến Dương, Tiến Luật, Gia Nguyễn, Hoàng Phi, La Thành, Lương Thế Thành',
- '/images/posters/trai-giam-hanh-phuc.jpg', 'https://www.youtube.com/watch?v=gXfaBKCL9z4', 'T13', 'COMING_SOON'),
+ '/images/posters/trai-giam-hanh-phuc.jpg', 'https://www.youtube.com/watch?v=gXfaBKCL9z4', 'T13', 'NOW_SHOWING');
 -- https://www.youtube.com/watch?v=gXfaBKCL9z4
 
 -- ĐÃ KẾT THÚC
-('Oppenheimer',
- 'Câu chuyện về J. Robert Oppenheimer và vai trò của ông trong việc chế tạo bom nguyên tử.',
- 180, '2023-07-21', '2023-09-30', 'Christopher Nolan',
- 'Cillian Murphy, Emily Blunt, Matt Damon, Robert Downey Jr.',
- '/images/posters/oppenheimer.jpg', 'https://www.youtube.com/watch?v=uYPbbksJxIg', 'T18', 'ENDED'),
+-- PHIM BỔ SUNG (trailer_url để NULL, poster cần thêm file ảnh tương ứng)
+INSERT INTO movies
+    (title, description, duration, release_date, end_date, director, actors, poster_url, trailer_url, age_rating, status)
+VALUES
+  ('The Hunger Games: Sunrise on the Reaping', 'Câu chuyện về Haymitch Abernathy tại Đấu trường sinh tử lần thứ 50.', 140, '2026-11-20', NULL, 'Francis Lawrence', 'Joseph Zada, Whitney Peak, Ralph Fiennes', '/images/posters/hunger-games-sunrise.jpg', 'https://www.youtube.com/watch?v=lYXtL5TreOE', 'T16', 'NOW_SHOWING'),
+  ('Hexed', 'Phim hoạt hình Disney về cậu thiếu niên khám phá ra thế giới phép thuật.', 100, '2026-11-25', NULL, 'Đang cập nhật', 'Đang cập nhật', '/images/posters/hexed.jpg', 'https://www.youtube.com/watch?v=cYjqALNGRqY', 'P', 'NOW_SHOWING'),
+  ('Focker In-Law', 'Gia đình Focker trở lại với những rắc rối mới khi có thêm thành viên tương lai.', 106, '2026-11-27', NULL, 'John Hamburg', 'Ben Stiller, Robert De Niro, Ariana Grande', '/images/posters/focker-in-law.jpg', 'https://www.youtube.com/watch?v=5jEeTPYVBsY', 'T13', 'NOW_SHOWING'),
 
-('Joker: Folie À Deux',
- 'Arthur Fleck bị giam tại Arkham và gặp Harley Quinn, người mở ra thế giới âm nhạc và tình yêu điên loạn.',
- 138, '2024-10-04', '2024-11-20', 'Todd Phillips',
- 'Joaquin Phoenix, Lady Gaga, Brendan Gleeson, Catherine Keener',
- '/images/posters/joker-2.jpg', 'https://www.youtube.com/watch?v=_OKAwz2MsJs', 'T18', 'ENDED'),
+  ('Jumanji 3', 'Chuyến phiêu lưu mới trong thế giới trò chơi Jumanji.', 120, '2026-12-25', NULL, 'Jake Kasdan', 'Dwayne Johnson, Jack Black, Kevin Hart, Karen Gillan', '/images/posters/jumanji-3.jpg', 'https://www.youtube.com/watch?v=zuaviLNOtJo', 'T13', 'COMING_SOON'),
+  ('Độc Phụ', 'Phim kinh dị Thái Lan về lời nguyền của một gia tộc.', 115, '2027-01-01', NULL, 'Banjong Pisanthanakun', 'Mai Davika', '/images/posters/doc-phu.jpg', 'https://www.youtube.com/watch?v=KSipDn7z3zw', 'T16', 'COMING_SOON'),
+  ('Cộng Trừ Nhân Chia', 'Phim Việt xoay quanh mối quan hệ cô trò nhiều ẩn số.', 110, '2027-01-01', NULL, 'Đang cập nhật', 'Anh Thư, Lâm Thanh Mỹ', '/images/posters/cong-tru-nhan-chia.jpg', 'https://www.youtube.com/watch?v=UYxZx_7LSK0', 'T13', 'COMING_SOON'),
+  ('Trên Con Đường Mới', 'Phim hành động Việt về cuộc đối đầu trong thế giới ngầm.', 110, '2027-01-01', NULL, 'Trần Bảo Sơn', 'Trần Bảo Sơn, Hoàng Hải, Doãn Quốc Đam', '/images/posters/tren-con-duong-moi.jpg', 'https://www.youtube.com/watch?v=nGSC_Ij4Ymg', 'T18', 'COMING_SOON'),
 
-('Godzilla x Kong: Đế Chế Mới',
- 'Godzilla và Kong bắt tay chống lại mối đe dọa khổng lồ ẩn sâu trong lòng Trái Đất.',
- 115, '2024-03-29', '2024-05-31', 'Adam Wingard',
- 'Rebecca Hall, Brian Tyree Henry, Dan Stevens, Kaylee Hottle',
- '/images/posters/godzilla-x-kong.jpg', 'https://www.youtube.com/watch?v=B2Jlyq_Tf3Y', 'T13', 'ENDED');
+  ('Project Hail Mary', 'Một giáo viên thức dậy trên tàu vũ trụ với sứ mệnh cứu Trái Đất.', 157, '2026-03-20', '2026-05-10', 'Phil Lord, Christopher Miller', 'Ryan Gosling, Sandra Hüller', '/images/posters/project-hail-mary.jpg', NULL, 'T13', 'ENDED'),
+  ('The Super Mario Galaxy Movie', 'Mario và những người bạn phiêu lưu ngoài không gian.', 98, '2026-04-01', '2026-05-20', 'Aaron Horvath, Michael Jelenic', 'Chris Pratt, Anya Taylor-Joy', '/images/posters/mario-galaxy.jpg', NULL, 'P', 'ENDED'),
+  ('The Devil Wears Prada 2', 'Miranda Priestly và Andy Sachs tái ngộ trong làng thời trang.', 119, '2026-05-08', '2026-06-15', 'David Frankel', 'Meryl Streep, Anne Hathaway, Emily Blunt', '/images/posters/devil-wears-prada-2.jpg', NULL, 'T13', 'ENDED'),
+  ('Toy Story 5', 'Đồ chơi đối mặt với sự xuất hiện của thiết bị công nghệ.', 102, '2026-06-19', '2026-08-15', 'Andrew Stanton', 'Tom Hanks, Tim Allen, Joan Cusack', '/images/posters/toy-story-5.jpg', NULL, 'P', 'ENDED'),
+  ('Minions & Monsters', 'Các Minion bước vào thế giới điện ảnh cùng những con quái vật.', 90, '2026-07-01', '2026-08-20', 'Pierre Coffin', 'Pierre Coffin', '/images/posters/minions-monsters.jpg', NULL, 'P', 'ENDED'),
+  ('Moana', 'Phiên bản người đóng về hành trình vượt biển của Moana.', 115, '2026-07-10', '2026-08-25', 'Thomas Kail', 'Catherine Laga''aia, Dwayne Johnson', '/images/posters/moana.jpg', NULL, 'P', 'ENDED'),
+  ('The Odyssey', 'Hành trình trở về quê nhà đầy gian nan của Odysseus.', 173, '2026-07-17', '2026-09-15', 'Christopher Nolan', 'Matt Damon, Tom Holland, Anne Hathaway', '/images/posters/the-odyssey.jpg', NULL, 'T16', 'ENDED'),
+  ('Spider-Man: Brand New Day', 'Peter Parker bắt đầu một chương mới của đời mình.', 145, '2026-07-31', '2026-09-30', 'Destin Daniel Cretton', 'Tom Holland, Zendaya', '/images/posters/spider-man-brand-new-day.jpg', NULL, 'T13', 'ENDED');
 
 -- Gán thể loại cho các phim thực sự có trong danh sách movies
 INSERT INTO movie_genres (movie_id, genre_id)
@@ -267,8 +278,6 @@ FROM (
   UNION ALL SELECT 'Avengers: Doomsday', 'Phiêu lưu'
   UNION ALL SELECT 'Dune: Hành Tinh Cát - Phần Ba', 'Khoa học viễn tưởng'
   UNION ALL SELECT 'Dune: Hành Tinh Cát - Phần Ba', 'Phiêu lưu'
-  UNION ALL SELECT 'Nhất Quỷ Nhì Ma', 'Kinh dị'
-  UNION ALL SELECT 'Nhất Quỷ Nhì Ma', 'Hài'
   UNION ALL SELECT 'The Angry Birds Movie 3', 'Hoạt hình'
   UNION ALL SELECT 'The Angry Birds Movie 3', 'Hài'
   UNION ALL SELECT 'The Angry Birds Movie 3', 'Phiêu lưu'
@@ -277,12 +286,36 @@ FROM (
   UNION ALL SELECT 'Đêm Hung Tàn 2', 'Kinh dị'
   UNION ALL SELECT 'Trại Giam Hạnh Phúc', 'Hài'
   UNION ALL SELECT 'Trại Giam Hạnh Phúc', 'Tâm lý'
-  -- ĐÃ KẾT THÚC
-  UNION ALL SELECT 'Oppenheimer', 'Tâm lý'
-  UNION ALL SELECT 'Joker: Folie À Deux', 'Tâm lý'
-  UNION ALL SELECT 'Joker: Folie À Deux', 'Tình cảm'
-  UNION ALL SELECT 'Godzilla x Kong: Đế Chế Mới', 'Hành động'
-  UNION ALL SELECT 'Godzilla x Kong: Đế Chế Mới', 'Khoa học viễn tưởng'
+  UNION ALL SELECT 'The Hunger Games: Sunrise on the Reaping', 'Hành động'
+  UNION ALL SELECT 'The Hunger Games: Sunrise on the Reaping', 'Phiêu lưu'
+  UNION ALL SELECT 'The Hunger Games: Sunrise on the Reaping', 'Khoa học viễn tưởng'
+  UNION ALL SELECT 'Hexed', 'Hoạt hình'
+  UNION ALL SELECT 'Hexed', 'Phiêu lưu'
+  UNION ALL SELECT 'Hexed', 'Hài'
+  UNION ALL SELECT 'Focker In-Law', 'Hài'
+  UNION ALL SELECT 'Focker In-Law', 'Tình cảm'
+  UNION ALL SELECT 'Jumanji 3', 'Hành động'
+  UNION ALL SELECT 'Jumanji 3', 'Hài'
+  UNION ALL SELECT 'Jumanji 3', 'Phiêu lưu'
+  UNION ALL SELECT 'Độc Phụ', 'Kinh dị'
+  UNION ALL SELECT 'Cộng Trừ Nhân Chia', 'Tâm lý'
+  UNION ALL SELECT 'Trên Con Đường Mới', 'Hành động'
+  UNION ALL SELECT 'Project Hail Mary', 'Khoa học viễn tưởng'
+  UNION ALL SELECT 'Project Hail Mary', 'Phiêu lưu'
+  UNION ALL SELECT 'The Super Mario Galaxy Movie', 'Hoạt hình'
+  UNION ALL SELECT 'The Super Mario Galaxy Movie', 'Phiêu lưu'
+  UNION ALL SELECT 'The Devil Wears Prada 2', 'Hài'
+  UNION ALL SELECT 'Toy Story 5', 'Hoạt hình'
+  UNION ALL SELECT 'Toy Story 5', 'Hài'
+  UNION ALL SELECT 'Toy Story 5', 'Phiêu lưu'
+  UNION ALL SELECT 'Minions & Monsters', 'Hoạt hình'
+  UNION ALL SELECT 'Minions & Monsters', 'Hài'
+  UNION ALL SELECT 'Moana', 'Phiêu lưu'
+  UNION ALL SELECT 'Moana', 'Hài'
+  UNION ALL SELECT 'The Odyssey', 'Phiêu lưu'
+  UNION ALL SELECT 'The Odyssey', 'Hành động'
+  UNION ALL SELECT 'Spider-Man: Brand New Day', 'Hành động'
+  UNION ALL SELECT 'Spider-Man: Brand New Day', 'Khoa học viễn tưởng'
 ) x
 JOIN movies m ON m.title = x.t
 JOIN genres g ON g.genre_name = x.g;
@@ -290,9 +323,23 @@ JOIN genres g ON g.genre_name = x.g;
 -- NHÓM 3: RẠP, NHÂN VIÊN, PHÒNG, GHẾ
 INSERT INTO cinemas (cinema_name, address, city, phone_number, status) VALUES
   ('GoCinema Cầu Giấy',  '234 Xuân Thủy, Cầu Giấy',        'Hà Nội',  '02432001001', 1),
-  ('GoCinema Nhổn', '15 Nguyễn Văn Cừ, Long Biên',    'Hà Nội',  '02432001002', 1),
+  ('GoCinema Nhổn', '298 đường Cầu Diễn, phường Tây Tựu',    'Hà Nội',  '02432001002', 1),
   ('GoCinema Quận 1',    '88 Nguyễn Huệ, Quận 1',          'TP.HCM',  '02838001003', 1),
-  ('GoCinema Đà Nẵng',   '10 Trần Phú, Hải Châu',          'Đà Nẵng', '02363001004', 0);
+  ('GoCinema Đà Nẵng',   '10 Trần Phú, Hải Châu',          'Đà Nẵng', '02363001004', 0),
+  ('GoCinema Hà Đông', '10 Trần Phú, Hà Đông', 'Hà Nội', '02432001005', 1),
+  ('GoCinema Times City', '458 Minh Khai, Hai Bà Trưng', 'Hà Nội', '02432001006', 1),
+  ('GoCinema Thủ Đức', '216 Võ Văn Ngân, Thủ Đức', 'TP.HCM', '02838001007', 1),
+  ('GoCinema Gò Vấp', '12 Quang Trung, Gò Vấp', 'TP.HCM', '02838001008', 1),
+  ('GoCinema Vũng Tàu', '99 Lê Hồng Phong, Vũng Tàu', 'TP.HCM', '02543001009', 1),
+  ('GoCinema Hải Phòng', '25 Lạch Tray, Ngô Quyền', 'Hải Phòng', '02253001010', 1),
+  ('GoCinema Hạ Long', '8 Trần Hưng Đạo, Hạ Long', 'Quảng Ninh', '02033001011', 1),
+  ('GoCinema Vinh', '36 Quang Trung, Vinh', 'Nghệ An', '02383001012', 1),
+  ('GoCinema Huế', '50 Hùng Vương, Thuận Hóa', 'Huế', '02343001013', 1),
+  ('GoCinema Ngũ Hành Sơn', '120 Ngũ Hành Sơn', 'Đà Nẵng', '02363001014', 1),
+  ('GoCinema Nha Trang', '20 Trần Phú, Nha Trang', 'Khánh Hòa', '02583001015', 1),
+  ('GoCinema Đà Lạt', '2 Trần Quốc Toản, Đà Lạt', 'Lâm Đồng', '02633001016', 1),
+  ('GoCinema Biên Hòa', '1096 Phạm Văn Thuận, Biên Hòa', 'Đồng Nai', '02513001017', 1),
+  ('GoCinema Cần Thơ', '1 Đại lộ Hòa Bình, Ninh Kiều', 'Cần Thơ', '02923001018', 1);
 
 INSERT INTO staff (account_id, full_name, cinema_id, position)
 SELECT a.account_id, s.full_name, c.cinema_id, s.position
@@ -301,6 +348,20 @@ FROM (
   UNION ALL SELECT 'staff2@gocinema.vn', 'Trần Văn Hùng',   'GoCinema Cầu Giấy',  'Soát vé'
   UNION ALL SELECT 'staff3@gocinema.vn', 'Lê Thu Trang',    'GoCinema Quận 1',    'Quản lý ca'
   UNION ALL SELECT 'staff4@gocinema.vn', 'Phạm Quốc Bảo',   'GoCinema Nhổn', 'Thu ngân'
+  UNION ALL SELECT 'staff5@gocinema.vn', 'Đỗ Minh Quân', 'GoCinema Hà Đông', 'Thu ngân'
+  UNION ALL SELECT 'staff6@gocinema.vn', 'Vũ Thị Hạnh', 'GoCinema Times City', 'Thu ngân'
+  UNION ALL SELECT 'staff7@gocinema.vn', 'Ngô Đức Anh', 'GoCinema Thủ Đức', 'Thu ngân'
+  UNION ALL SELECT 'staff8@gocinema.vn', 'Bùi Thanh Tâm', 'GoCinema Gò Vấp', 'Thu ngân'
+  UNION ALL SELECT 'staff9@gocinema.vn', 'Phan Văn Lộc', 'GoCinema Vũng Tàu', 'Thu ngân'
+  UNION ALL SELECT 'staff10@gocinema.vn', 'Hoàng Thị Mai', 'GoCinema Hải Phòng', 'Thu ngân'
+  UNION ALL SELECT 'staff11@gocinema.vn', 'Đinh Công Sơn', 'GoCinema Hạ Long', 'Thu ngân'
+  UNION ALL SELECT 'staff12@gocinema.vn', 'Hồ Thị Ngọc', 'GoCinema Vinh', 'Thu ngân'
+  UNION ALL SELECT 'staff13@gocinema.vn', 'Lý Gia Huy', 'GoCinema Huế', 'Thu ngân'
+  UNION ALL SELECT 'staff14@gocinema.vn', 'Trương Mỹ Linh', 'GoCinema Ngũ Hành Sơn', 'Thu ngân'
+  UNION ALL SELECT 'staff15@gocinema.vn', 'Võ Hoàng Nam', 'GoCinema Nha Trang', 'Thu ngân'
+  UNION ALL SELECT 'staff16@gocinema.vn', 'Mai Thu Hà', 'GoCinema Đà Lạt', 'Thu ngân'
+  UNION ALL SELECT 'staff17@gocinema.vn', 'Đặng Quốc Việt', 'GoCinema Biên Hòa', 'Thu ngân'
+  UNION ALL SELECT 'staff18@gocinema.vn', 'Lâm Bảo Trân', 'GoCinema Cần Thơ', 'Thu ngân'
 ) s
 JOIN accounts a ON a.email = s.email
 JOIN cinemas  c ON c.cinema_name = s.cinema;
@@ -320,6 +381,35 @@ FROM (
   UNION ALL SELECT 'GoCinema Quận 1',    'Phòng 3', '2D',   0   -- đang bảo trì
 ) r
 JOIN cinemas c ON c.cinema_name = r.cinema;
+
+-- Phòng cho các rạp mới: mỗi rạp lấy N phòng đầu trong mẫu
+INSERT INTO rooms (cinema_id, room_name, room_type, total_seats, status)
+SELECT c.cinema_id, r.room_name, r.room_type, 0, 1
+FROM (
+  SELECT 'GoCinema Hà Đông' AS cinema, 4 AS so_phong
+  UNION ALL SELECT 'GoCinema Times City', 5
+  UNION ALL SELECT 'GoCinema Thủ Đức', 5
+  UNION ALL SELECT 'GoCinema Gò Vấp', 4
+  UNION ALL SELECT 'GoCinema Vũng Tàu', 3
+  UNION ALL SELECT 'GoCinema Hải Phòng', 4
+  UNION ALL SELECT 'GoCinema Hạ Long', 3
+  UNION ALL SELECT 'GoCinema Vinh', 3
+  UNION ALL SELECT 'GoCinema Huế', 3
+  UNION ALL SELECT 'GoCinema Ngũ Hành Sơn', 3
+  UNION ALL SELECT 'GoCinema Nha Trang', 3
+  UNION ALL SELECT 'GoCinema Đà Lạt', 2
+  UNION ALL SELECT 'GoCinema Biên Hòa', 4
+  UNION ALL SELECT 'GoCinema Cần Thơ', 4
+) x
+JOIN cinemas c ON c.cinema_name = x.cinema
+JOIN (
+  SELECT 1 AS idx, 'Phòng 1' AS room_name, '2D' AS room_type
+  UNION ALL SELECT 2, 'Phòng 2', '2D'
+  UNION ALL SELECT 3, 'Phòng 3', '3D'
+  UNION ALL SELECT 4, 'Phòng 4', 'IMAX'
+  UNION ALL SELECT 5, 'Phòng 5', '2D'
+) r ON r.idx <= x.so_phong
+ORDER BY c.cinema_id, r.idx;
 
 -- Sơ đồ ghế mỗi phòng: hàng A-D Standard (10 ghế), E-G VIP (10 ghế), H Couple (5 ghế)
 INSERT INTO seats (room_id, seat_row, seat_number, seat_type_id)
@@ -386,10 +476,10 @@ VALUES
    'PERCENT', 15, 50000, 250000, '2026-11-01 00:00:00', '2026-12-31 23:59:59', 200, 0, 1),
   ('BLACKFRI',  'Black Friday',        'Giảm 30% tối đa 80.000đ cho đơn từ 200.000đ',
    'PERCENT', 30, 80000, 200000, '2026-11-25 00:00:00', '2026-11-30 23:59:59', 100, 0, -1),
-  ('TET2026',   'Tết 2026 (đã hết hạn)', 'Giảm 25.000đ dịp Tết',
+  ('TET2026',   'Tết 2026', 'Giảm 25.000đ dịp Tết',
    'AMOUNT',  25000, NULL, 100000, '2026-02-01 00:00:00', '2026-02-28 23:59:59', 300, 120, 0);
 
--- NHÓM 5a: SUẤT CHIẾU (5 ngày kể từ hôm nay, 5 suất/ngày/phòng, xoay vòng phim đang chiếu)
+-- NHÓM 5a: SUẤT CHIẾU (@so_ngay ngày kể từ hôm nay, 5 suất/ngày/phòng, xoay vòng phim đang chiếu)
 -- Các suất cách nhau 195 phút; thời lượng phim + 15 phút dọn phòng phải phù hợp.
 -- Phòng đang bảo trì (status = 0) không có suất chiếu.
 -- end_time = start_time + thời lượng + 15 phút dọn phòng
@@ -402,12 +492,13 @@ SELECT ROW_NUMBER() OVER (ORDER BY movie_id) - 1, movie_id, title, duration
 FROM movies WHERE status = 'NOW_SHOWING';
 
 SET @n = (SELECT COUNT(*) FROM tmp_now);
+SET @so_ngay = 14;  -- tăng/giảm số ngày có lịch chiếu tại đây (tối đa 30)
 
 INSERT INTO showtimes (movie_id, room_id, start_time, end_time, screen_format, language, status)
 SELECT t.movie_id, x.room_id, x.st,
        DATE_ADD(x.st, INTERVAL (t.duration + 15) MINUTE),
        x.room_type,
-       CASE WHEN t.title IN ('Chàng Mèo Mang Mũ', 'Bò Sữa Bay', 'The Angry Birds Movie 3') THEN 'Lồng tiếng'
+       CASE WHEN t.title IN ('Chàng Mèo Mang Mũ', 'Bò Sữa Bay', 'The Angry Birds Movie 3', 'Hexed') THEN 'Lồng tiếng'
             WHEN MOD(x.dn + x.sidx, 2) = 0 THEN 'Phụ đề'
             ELSE 'Lồng tiếng' END,
        1
@@ -415,16 +506,21 @@ FROM (
   SELECT r.room_id, r.room_type, d.n AS dn, s.idx AS sidx,
          TIMESTAMP(DATE_ADD(CURDATE(), INTERVAL d.n DAY), s.t) AS st
   FROM rooms r
-  CROSS JOIN (SELECT 0 AS n UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4) d
+  CROSS JOIN (SELECT 0 AS n UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7
+              UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 UNION ALL SELECT 12 UNION ALL SELECT 13 UNION ALL SELECT 14 UNION ALL SELECT 15
+              UNION ALL SELECT 16 UNION ALL SELECT 17 UNION ALL SELECT 18 UNION ALL SELECT 19 UNION ALL SELECT 20 UNION ALL SELECT 21 UNION ALL SELECT 22 UNION ALL SELECT 23
+              UNION ALL SELECT 24 UNION ALL SELECT 25 UNION ALL SELECT 26 UNION ALL SELECT 27 UNION ALL SELECT 28 UNION ALL SELECT 29) d
   CROSS JOIN (SELECT 0 AS idx, '09:00:00' AS t
               UNION ALL SELECT 1, '12:15:00'
               UNION ALL SELECT 2, '15:30:00'
               UNION ALL SELECT 3, '18:45:00'
               UNION ALL SELECT 4, '22:00:00') s
-  WHERE r.status = 1
+  JOIN cinemas c ON c.cinema_id = r.cinema_id
+  WHERE r.status = 1 AND c.status = 1 AND d.n < @so_ngay
 ) x
 JOIN tmp_now t ON t.rn = MOD(x.room_id + x.dn + x.sidx, @n)
-WHERE x.st > NOW();
+WHERE x.st > NOW()
+ORDER BY x.st, x.room_id;
 
 DROP TEMPORARY TABLE tmp_now;
 

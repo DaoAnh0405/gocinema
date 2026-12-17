@@ -10,6 +10,10 @@ const pool = mysql.createPool({
   decimalNumbers: true,
 });
 
+pool.pool.on('connection', (conn) => {
+  conn.query("SET time_zone = '+07:00'");
+});
+
 // truy vấn đơn giản, luôn truyền dữ liệu qua params (?) để chống SQL injection.
 async function query(sql, params = []) {
   const [rows] = await pool.query(sql, params);
