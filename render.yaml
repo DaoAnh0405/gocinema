@@ -5,6 +5,7 @@ services:
     runtime: docker
     dockerfilePath: ./Dockerfile
     plan: free
+    region: singapore
     healthCheckPath: /healthz
     envVars:
       - key: NODE_ENV
