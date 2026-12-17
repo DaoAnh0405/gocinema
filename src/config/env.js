@@ -9,6 +9,9 @@ if (!isTest) {
   if (process.env.PAYMENT_PROVIDER === 'sepay') {
     required.push('SEPAY_MERCHANT_ID', 'SEPAY_SECRET_KEY');
   }
+  if (process.env.MAIL_PROVIDER === 'brevo') {
+    required.push('BREVO_API_KEY');
+  }
   const missing = required.filter((k) => !process.env[k]);
   if (missing.length) {
     throw new Error(`Thiếu biến môi trường: ${missing.join(', ')}. Hãy kiểm tra file .env`);
@@ -30,6 +33,8 @@ module.exports = Object.freeze({
     user: get('DB_USER', 'root'),
     password: get('DB_PASSWORD', ''),
     database: get('DB_NAME', 'gocinema'),
+    // DB cloud (TiDB Cloud, ...) bắt buộc TLS: đặt DB_SSL=true
+    ssl: get('DB_SSL', 'false') === 'true' ? { minVersion: 'TLSv1.2', rejectUnauthorized: true } : undefined,
   },
   session: {
     secret: get('SESSION_SECRET', 'test-secret'),
@@ -48,6 +53,9 @@ module.exports = Object.freeze({
     },
   },
   mail: {
+    // smtp (mặc định) / brevo (gọi HTTP API, dùng khi host chặn cổng SMTP)
+    provider: get('MAIL_PROVIDER', 'smtp'),
+    brevoApiKey: get('BREVO_API_KEY', ''),
     host: get('MAIL_HOST', ''),
     port: Number(get('MAIL_PORT', 465)),
     secure: get('MAIL_SECURE', 'true') === 'true',

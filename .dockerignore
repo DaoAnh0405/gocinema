@@ -1,0 +1,25 @@
+node_modules
+npm-debug.log
+.git
+.gitignore
+.env
+.env.*
+coverage
+*.log
+.DS_Store
+.vscode
+
+# test và tài liệu không cần trong image
+**/tests
+jest.config.js
+README.md
+
+# file cấu hình deploy / docker
+Dockerfile
+.dockerignore
+docker-compose.yml
+render.yaml
+
+# ảnh upload cục bộ, không đóng vào image
+public/images/posters/uploads
+public/images/foods/uploads

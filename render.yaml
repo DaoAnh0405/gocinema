@@ -1,0 +1,35 @@
+# Render Blueprint deploy free bằng Docker, các biến sync:false sẽ được hỏi khi tạo dịch vụ
+services:
+  - type: web
+    name: gocinema
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: APP_URL
+        sync: false          # ví dụ https://gocinema.onrender.com
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "4000"
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_NAME
+        value: gocinema
+      - key: DB_SSL
+        value: "true"
+      - key: PAYMENT_PROVIDER
+        value: mock
+      - key: MAIL_PROVIDER
+        value: brevo
+      - key: BREVO_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false          # ví dụ "GoCinema <email-đã-xác-minh-trên-Brevo>"
