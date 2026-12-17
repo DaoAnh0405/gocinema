@@ -1,7 +1,7 @@
 # Render Blueprint deploy free bằng Docker, các biến sync:false sẽ được hỏi khi tạo dịch vụ
 services:
   - type: web
-    name: gocinema
+    name: gocine
     runtime: docker
     dockerfilePath: ./Dockerfile
     plan: free
