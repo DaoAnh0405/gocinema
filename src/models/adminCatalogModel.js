@@ -76,10 +76,11 @@ async function findMovieById(id) {
 async function lockGenres(conn, genreIds) {
   if (!genreIds.length) return;
   const ids = [...genreIds].sort((a, b) => a - b);
-  // Shared parent locks serialize assignment against genre deletion, whose FK cascades.
+  // Khóa các dòng thể loại cha để việc gán thể loại không chạy song song với việc xóa thể loại (FK cascade)
+  // ORDER BY genre_id để các transaction khóa theo cùng thứ tự, tránh deadlock
   const [rows] = await conn.query(
     `SELECT genre_id FROM genres WHERE genre_id IN (${ids.map(() => '?').join(', ')})
-     ORDER BY genre_id LOCK IN SHARE MODE`, ids,
+     ORDER BY genre_id FOR UPDATE`, ids,
   );
   if (rows.length !== ids.length) throw catalogError('Một thể loại đã bị xóa. Vui lòng chọn lại', 400, 'genre_ids');
 }
