@@ -19,14 +19,14 @@ if (!isTest) {
 }
 
 const get = (key, fallback) => process.env[key] ?? fallback;
+const appUrl = get('APP_URL', 'http://localhost:3000').replace(/\/$/, '');
 
 module.exports = Object.freeze({
   nodeEnv,
   isProd: nodeEnv === 'production',
   isTest,
   port: Number(get('PORT', 3000)),
-  appUrl: get('APP_URL', 'http://localhost:3000')
-    .replace(/\/$/, ''),
+  appUrl,
   db: {
     host: get('DB_HOST', 'localhost'),
     port: Number(get('DB_PORT', 3307)),
@@ -48,7 +48,7 @@ module.exports = Object.freeze({
       secretKey: get('SEPAY_SECRET_KEY', ''),
       checkoutUrl: get('SEPAY_CHECKOUT_URL', 'https://pay-sandbox.sepay.vn/v1/checkout/init'),
       apiBase: get('SEPAY_API_BASE', 'https://pgapi-sandbox.sepay.vn'),
-      returnBase: get('SEPAY_RETURN_BASE', 'http://localhost:3000/booking/payment/sepay'),
+      returnBase: get('SEPAY_RETURN_BASE', `${appUrl}/booking/payment/sepay`),
       ipnSecret: get('SEPAY_IPN_SECRET', ''),
     },
   },
