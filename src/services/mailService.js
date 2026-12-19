@@ -4,60 +4,18 @@ const env = require('../config/env');
 const transporter = nodemailer.createTransport({
   host: env.mail.host,
   port: env.mail.port,
-  secure: env.mail.secure, // true cho cổng 465, false cho 587
+  secure: env.mail.secure, // true cho cổng 465, false cho 587 / 2525
   auth: { user: env.mail.user, pass: env.mail.pass },
+  // báo lỗi sớm nếu nơi host chặn cổng SMTP, tránh để người dùng chờ hàng phút
+  connectionTimeout: 10000,
+  greetingTimeout: 10000,
+  socketTimeout: 20000,
 });
 
 const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-// tách "Tên <email@x.com>" thành { name, email } cho API của Brevo
-function parseFrom(from) {
-  const m = /^\s*"?([^"<]*?)"?\s*<([^>]+)>\s*$/.exec(from || '');
-  if (m) return { ...(m[1].trim() ? { name: m[1].trim() } : {}), email: m[2].trim() };
-  return { email: String(from || '').trim() };
-}
-
-// gửi qua HTTPS (cổng 443) thay cho SMTP
-async function sendViaBrevo({ to, subject, html, text, attachments }) {
-  let htmlContent = html;
-  const files = [];
-  for (const a of attachments || []) {
-    const base64 = Buffer.from(a.content).toString('base64');
-    // Brevo không hỗ trợ ảnh nhúng theo cid, nên nhúng thẳng dạng data: url (một số client mail sẽ không hiện)
-    // và luôn đính kèm file để khách vẫn có mã QR
-    if (a.cid && htmlContent) htmlContent = htmlContent.split(`cid:${a.cid}`).join(`data:image/png;base64,${base64}`);
-    files.push({ name: a.filename, content: base64 });
-  }
-  const body = {
-    sender: parseFrom(env.mail.from || env.mail.user),
-    to: [].concat(to).map((email) => ({ email })),
-    subject,
-    htmlContent,
-    textContent: text,
-  };
-  if (files.length) body.attachment = files;
-
-  const res = await fetch('https://api.brevo.com/v3/smtp/email', {
-    method: 'POST',
-    headers: { 'api-key': env.mail.brevoApiKey, 'content-type': 'application/json', accept: 'application/json' },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(15000),
-  });
-  if (!res.ok) throw new Error(`Brevo gửi mail thất bại (${res.status}): ${(await res.text()).slice(0, 300)}`);
-  return res.json();
-}
-
 async function sendMail({ to, subject, html, text, attachments }) {
   if (env.isTest) return;
-
-  if (env.mail.provider === 'brevo') {
-    if (!env.mail.brevoApiKey) {
-      if (env.isProd) throw new Error('Chưa cấu hình BREVO_API_KEY');
-      console.warn(`[MAIL CHƯA CẤU HÌNH] Gửi tới ${to} | ${subject}\n${text || ''}`);
-      return;
-    }
-    return sendViaBrevo({ to, subject, html, text, attachments });
-  }
 
   if (!env.mail.user || !env.mail.pass) {
     if (env.isProd) throw new Error('Chưa cấu hình MAIL_USER / MAIL_PASS');
@@ -104,4 +62,4 @@ async function sendStaffInviteMail(to, fullName, setPasswordUrl, ttlHours) {
   });
 }
 
-module.exports = { parseFrom, sendMail, sendPasswordOtpMail, sendResetPasswordMail, sendStaffInviteMail };
+module.exports = { sendMail, sendPasswordOtpMail, sendResetPasswordMail, sendStaffInviteMail };

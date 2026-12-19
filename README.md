@@ -62,7 +62,7 @@ Chạy mỗi phút bằng `node-cron`: hủy đơn quá hạn thanh toán, sau �
 | Validate | `express-validator` |
 | Bảo mật | `helmet`, CSRF token, `express-rate-limit` |
 | Upload | `multer` (poster phim, ảnh đồ ăn) |
-| Email / QR | `nodemailer` (Gmail SMTP) hoặc Brevo (HTTP API), `qrcode` |
+| Email / QR | `nodemailer` (SMTP: Gmail hoặc Mailjet), `qrcode` |
 | Thanh toán | SePay (Sandbox), mock provider |
 | Đóng gói / hạ tầng | Docker, Docker Compose, Render, TiDB Cloud |
 | Kiểm thử | Jest, Supertest |
@@ -108,7 +108,7 @@ Mô hình tổ chức: **Route → Controller → Service → Model**.
 
 - [Node.js](https://nodejs.org/) 18 trở lên (image Docker dùng Node 20)
 - [Docker](https://www.docker.com/) và Docker Compose (để chạy MySQL, hoặc để chạy cả ứng dụng), hoặc MySQL 8 cài sẵn
-- (Tùy chọn) Tài khoản Gmail có App Password hoặc tài khoản Brevo để gửi email
+- (Tùy chọn) Tài khoản Gmail có App Password hoặc tài khoản Mailjet để gửi email
 - (Tùy chọn) Tài khoản SePay để dùng thanh toán Sandbox
 
 ## Chạy dự án ở máy cá nhân
@@ -195,12 +195,9 @@ Ghi chú:
 | `SEPAY_CHECKOUT_URL` | URL khởi tạo thanh toán | `https://pay-sandbox.sepay.vn/v1/checkout/init` |
 | `SEPAY_API_BASE` | URL API SePay | `https://pgapi-sandbox.sepay.vn` |
 | `SEPAY_RETURN_BASE` | Địa chỉ SePay đưa khách về sau thanh toán | `<APP_URL>/booking/payment/sepay` |
-| `MAIL_PROVIDER` | `smtp` (Gmail) hoặc `brevo` (HTTP API) | `smtp` |
-| `BREVO_API_KEY` | API key Brevo, dạng `xkeysib-...` (bắt buộc khi `MAIL_PROVIDER=brevo`) | — |
-| `MAIL_HOST` / `MAIL_PORT` / `MAIL_SECURE` | Cấu hình SMTP | `smtp.gmail.com` / `465` / `true` |
-| `MAIL_USER` / `MAIL_PASS` | Tài khoản SMTP (Gmail dùng App Password) | — |
+| `MAIL_HOST` / `MAIL_PORT` / `MAIL_SECURE` | Cấu hình SMTP. Gmail: `smtp.gmail.com` / `465` / `true`. Mailjet: `in-v3.mailjet.com` / `2525` / `false` | `smtp.gmail.com` /`465` / `true` |
+| `MAIL_USER` / `MAIL_PASS` | Tài khoản SMTP: Gmail dùng App Password; Mailjet dùng API Key và Secret Key | — |
 | `MAIL_FROM` | Tên và địa chỉ người gửi, ví dụ `GoCinema <email@example.com>` | — |
-
 Ứng dụng báo lỗi ngay khi khởi động nếu thiếu biến bắt buộc.
 
 ## Tài khoản dùng thử
@@ -306,7 +303,7 @@ Luồng với SePay:
 
 Để dùng SePay Sandbox: đăng ký tại [my.sepay.vn](https://my.sepay.vn/register), kích hoạt Cổng thanh toán để nhận MERCHANT ID và SECRET KEY của Sandbox, rồi đặt `PAYMENT_PROVIDER=sepay` cùng hai biến `SEPAY_MERCHANT_ID`, `SEPAY_SECRET_KEY`. Hiện dự án **chưa xử lý IPN**, nên nếu khách thanh toán xong mà không quay về website, đơn sẽ không tự cập nhật.
 
-## Deploy miễn phí
+## Deploy miễn phí / mục đích học tập
 
 Cấu hình tham khảo cho dự án học tập, toàn bộ dùng gói miễn phí:
 
@@ -314,7 +311,7 @@ Cấu hình tham khảo cho dự án học tập, toàn bộ dùng gói miễn p
 |---|---|
 | Web app | [Render](https://render.com) (Free web service, chạy bằng `Dockerfile`) |
 | Database | [TiDB Cloud](https://tidbcloud.com) Starter (tương thích MySQL) |
-| Email | [Brevo](https://www.brevo.com) qua HTTP API |
+| Email | [Mailjet](https://www.mailjet.com) qua SMTP cổng 2525 |
 | Thanh toán | SePay Sandbox |
 
 **Các bước chính**
@@ -326,8 +323,8 @@ Cấu hình tham khảo cho dự án học tập, toàn bộ dùng gói miễn p
    npm run db:import
    ```
 
-3. **Email**: tạo tài khoản Brevo, xác minh một địa chỉ email gửi và tạo API key với quyền **Transactional email = All**.
-4. **Render**: chọn *New → Blueprint*, trỏ tới repo (Render đọc `render.yaml`), rồi điền các biến: `APP_URL`, `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `BREVO_API_KEY`, `MAIL_FROM`. Sau khi có URL thật, sửa `APP_URL` cho đúng.
+3. **Email**: tạo tài khoản Mailjet, xác minh một địa chỉ email gửi (Account Settings → Senders & Domains) và lấy API Key, Secret Key (Account Settings → REST API → SMTP and Send API Settings).
+4. **Render**: chọn *New → Blueprint*, trỏ tới repo (Render đọc `render.yaml`), rồi điền các biến: `APP_URL`, `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `MAIL_USER` (API Key), `MAIL_PASS` (Secret Key), `MAIL_FROM`. Sau khi có URL thật, sửa `APP_URL` cho đúng.Sau khi có URL thật, sửa `APP_URL` cho đúng.
 5. **Kiểm tra**: mở `<APP_URL>/healthz` phải thấy `ok`, đăng nhập admin rồi **đổi mật khẩu ngay**.
 6. **Thanh toán SePay Sandbox** (tùy chọn): thêm `PAYMENT_PROVIDER=sepay`, `SEPAY_MERCHANT_ID`, `SEPAY_SECRET_KEY` vào biến môi trường của Render.
 
@@ -338,8 +335,8 @@ Cấu hình tham khảo cho dự án học tập, toàn bộ dùng gói miễn p
 - **App tự ngủ** sau 15 phút không có truy cập. Có thể dùng dịch vụ ping gọi `/healthz` định kỳ để giữ app thức.
 - **Job nền** chỉ chạy khi app đang thức.
 - **Ảnh do admin tải lên** (poster, đồ ăn) nằm trên ổ đĩa tạm nên mất khi deploy lại. Ảnh mẫu trong repo thì không bị ảnh hưởng.
-- **Mã QR trong email vé** (khi dùng Brevo) được đính kèm dạng file PNG, và nhúng trực tiếp vào nội dung thư (một số trình đọc mail, như Gmail, có thể không hiển thị ảnh nhúng này).
-- **Chưa dùng SMTP của Gmail trên Render free**, vì Render chặn các cổng SMTP 25, 465, 587 của gói miễn phí. Vì vậy dự án có nhánh gửi qua HTTP API của Brevo.
+- **Gửi email**: Render chặn các cổng SMTP 25, 465, 587 của gói miễn phí nên không dùng được cấu hình Gmail mặc định. Dự án dùng Mailjet qua cổng 2525 (không bị chặn).
+- **Địa chỉ gửi `@gmail.com`**: thư gửi qua Mailjet từ địa chỉ Gmail có thể rơi vào thư rác hoặc bị từ chối. Nên xác minh một địa chỉ gửi khác nếu gặp tình trạng này.
 
 ## Bảo mật
 

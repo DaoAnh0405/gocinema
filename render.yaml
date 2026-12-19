@@ -13,7 +13,7 @@ services:
       - key: SESSION_SECRET
         generateValue: true
       - key: APP_URL
-        sync: false          # ví dụ https://gocinema.onrender.com
+        sync: false          # ví dụ https://gocine.onrender.com
       - key: DB_HOST
         sync: false
       - key: DB_PORT
@@ -28,9 +28,15 @@ services:
         value: "true"
       - key: PAYMENT_PROVIDER
         value: mock
-      - key: MAIL_PROVIDER
-        value: brevo
-      - key: BREVO_API_KEY
-        sync: false
+      - key: MAIL_HOST
+        value: in-v3.mailjet.com
+      - key: MAIL_PORT
+        value: "2525"           # Render free chặn cổng 25/465/587 nên dùng 2525
+      - key: MAIL_SECURE
+        value: "false"          # STARTTLS
+      - key: MAIL_USER
+        sync: false          # API Key của Mailjet
+      - key: MAIL_PASS
+        sync: false          # Secret Key của Mailjet
       - key: MAIL_FROM
-        sync: false          # ví dụ "GoCinema <email-đã-xác-minh-trên-Brevo>"
+        sync: false          # ví dụ "GoCinema <email-đã-xác-minh-trên-Mailjet>"
